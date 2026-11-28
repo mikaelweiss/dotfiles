@@ -26,6 +26,7 @@ in
         "mikaelmc.net" = "http://localhost:4008";
         "parlance.weisssolutions.org" = "http://localhost:4010";
         "orbit.weisssolutions.org" = "http://localhost:4011";
+        "sitecompare.weisssolutions.org" = "http://localhost:4013";
         "standardworkscorpus.org" = "http://localhost:4012";
         "api.standardworkscorpus.org" = "http://localhost:4012";
         "status.weissfamily.us" = "http://localhost:8470";

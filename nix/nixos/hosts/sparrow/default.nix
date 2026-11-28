@@ -22,7 +22,7 @@
   networking.hostName = "sparrow";
 
   services.weiss-status.agent = let
-    sites = [ "portfolio" "weisssolutions" "lunchninja" "asher" "pmgforrms" "rachelportfolio" "rubrix" "vault" "mikaelmc" "corpus" "orbit" "parlance" "webhook" ];
+    sites = [ "portfolio" "weisssolutions" "lunchninja" "asher" "pmgforrms" "rachelportfolio" "rubrix" "vault" "mikaelmc" "corpus" "orbit" "parlance" "sitecompare" "webhook" ];
     servers = [ "the-shire" "rexburg-friends" "skyblock" "minecraft-server" ];
   in {
     enable = true;
@@ -56,6 +56,8 @@
   boot.kernel.sysctl."net.ipv6.conf.eno1.disable_ipv6" = 1;
 
   zramSwap.enable = true;
+
+  fonts.packages = with pkgs; [ dejavu_fonts liberation_ttf noto-fonts ];
 
   system.stateVersion = "25.11";
 }

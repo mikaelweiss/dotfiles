@@ -2,7 +2,7 @@
 
 let
   nodejs = pkgs.nodejs_22;
-  siteUsers = [ "portfolio" "weisssolutions" "pmgforrms" "rachelportfolio" "lunchninja" "vault" "rubrix" "mikaelmc" "asher" "parlance" "orbit" "corpus" ];
+  siteUsers = [ "portfolio" "weisssolutions" "pmgforrms" "rachelportfolio" "lunchninja" "vault" "rubrix" "mikaelmc" "asher" "parlance" "orbit" "corpus" "sitecompare" ];
 
   buildTools = with pkgs; [ git openssh elixir_1_19 nodejs pnpm coreutils bash gnused gawk gnutar gzip curl ];
   # The nix-store sudo is not setuid; only the wrapper works.
@@ -246,6 +246,7 @@ let
     (phoenixHook "weisssolutions" "false")
     (phoenixHook "lunchninja" "false")
     (phoenixHook "asher" "true")
+    (phoenixHook "sitecompare" "true")
     (nodeHook "pmgforrms")
     (nodeHook "rachelportfolio")
     (nodeHook "vault")
@@ -304,6 +305,8 @@ in
       host  asher     asher     ::1/128      scram-sha-256
       host  portfolio portfolio 127.0.0.1/32 scram-sha-256
       host  portfolio portfolio ::1/128      scram-sha-256
+      host  sitecompare sitecompare 127.0.0.1/32 scram-sha-256
+      host  sitecompare sitecompare ::1/128      scram-sha-256
     '';
   };
 
@@ -317,6 +320,22 @@ in
     asher = lib.recursiveUpdate (phoenix "asher" "asher") {
       after = [ "network.target" "postgresql.service" ];
       requires = [ "postgresql.service" ];
+    };
+    sitecompare = lib.recursiveUpdate (phoenix "sitecompare" "site_compare") {
+      after = [ "network.target" "postgresql.service" ];
+      requires = [ "postgresql.service" ];
+      environment = {
+        DATA_DIR = "/var/lib/sitecompare";
+        CHROMIUM_PATH = "${pkgs.chromium}/bin/chromium";
+        HOME = "/tmp";
+        XDG_CONFIG_HOME = "/tmp/.config";
+        XDG_CACHE_HOME = "/tmp/.cache";
+      };
+      serviceConfig = {
+        StateDirectory = "sitecompare";
+        StateDirectoryMode = "0700";
+        MemoryMax = "2G";
+      };
     };
 
     pmgforrms = mkService "pmgforrms" {
