@@ -58,6 +58,11 @@ Never narrate history. No contrasting the current approach with a previous one, 
 When you do write one: present tense, active voice, one topic, short, no semicolon, no em dash, no marketing adjectives.
 </important>
 
+<important if="you are writing UI text: labels, buttons, messages, notifications, or errors">
+
+Plain means the standard term people already know from macOS, iOS, and common apps: Archive, Restore, Undo, Refresh, Output, Manual, Take control. Never invent a metaphor or reword a standard term into everyday phrasing. Use US spelling.
+</important>
+
 <important if="you are describing the state of work finished or a plan of work to be done">
 
 Never call work "V1", "MVP", "first pass", "initial version", "basic implementation", "phase 1", or anything else implying a later version. Never defer with "for now", "we can add later", "future enhancement", "in a follow-up", or a TODO placeholder. That language pre-excuses incompleteness, and "later" never comes. Everything you ship is the version: complete, working, nothing silently deferred. If part of the task genuinely should not be done, raise it as a scope decision and let me decide. Do not cut scope and dress it up as a roadmap.
