@@ -4,7 +4,7 @@ let
   nodejs = pkgs.nodejs_22;
   siteUsers = [ "portfolio" "weisssolutions" "pmgforrms" "rachelportfolio" "lunchninja" "vault" "rubrix" "mikaelmc" "asher" "parlance" "orbit" "corpus" "sitecompare" ];
 
-  buildTools = with pkgs; [ git openssh elixir_1_19 nodejs pnpm coreutils bash gnused gawk gnutar gzip curl ];
+  buildTools = with pkgs; [ git openssh elixir_1_19 nodejs pnpm coreutils bash gnused gawk gnutar gzip curl gnumake gcc ];
   # The nix-store sudo is not setuid; only the wrapper works.
   sudo = "/run/wrappers/bin/sudo";
 
