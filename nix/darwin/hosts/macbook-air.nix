@@ -20,5 +20,6 @@
     "conductor"
     "tailscale-app"
     "obs"
+    "utm"
   ];
 }
