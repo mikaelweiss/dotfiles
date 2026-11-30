@@ -67,11 +67,11 @@ in
     script = ''
       set -euo pipefail
 
-      cutoff=$(( $(date +%s) - 6 * 3600 ))
+      cutoff=$(( $(date +%s) - 2 * 3600 ))
       while read -r id name; do
         [ -z "$id" ] && continue
         case "$name" in
-          aspen-ch-cache-probes-*|ch-backend-registry-*)
+          aspen-ch-cache-probes-*|ch-backend-registry-*|aspen-prf-0123456789abcdefghijklmnop-*)
             created=$(docker inspect --format '{{.Created}}' "$id" 2>/dev/null) || continue
             created_ts=$(date -d "$created" +%s 2>/dev/null) || continue
             if [ "$created_ts" -lt "$cutoff" ]; then
@@ -80,6 +80,17 @@ in
             ;;
         esac
       done < <(docker ps -a --format '{{.ID}} {{.Names}}')
+
+      while read -r img; do
+        [ -z "$img" ] && continue
+        case "$img" in
+          127.0.0.1:*/aspen-run-image:*|127.0.0.1:*/library/aspen-cache-probe:*|aspen-run-image:ch-*)
+            docker rmi "$img" 2>/dev/null || true
+            ;;
+        esac
+      done < <(docker images --format '{{.Repository}}:{{.Tag}}')
+
+      docker image prune -f --filter until=6h
 
       # Separate from autoPrune because Docker rejects --volumes with --filter=until.
       docker volume prune -f
@@ -92,7 +103,7 @@ in
           [ -f "$qcow" ] || continue
           grep -aoE '/base/[^[:cntrl:]]+\.ext4' "$qcow" | sed 's|^/base/||' >> "$refs" || true
         done
-        find "$base_dir" -maxdepth 1 -type f -name '*.ext4' -mmin +1440 | while read -r img; do
+        find "$base_dir" -maxdepth 1 -type f -name '*.ext4' -mmin +360 | while read -r img; do
           name=$(basename "$img")
           if grep -Fqx "$name" "$refs"; then
             continue
@@ -107,10 +118,10 @@ in
   };
 
   systemd.timers.aspen-docker-cleanup = {
-    description = "Daily Aspen Docker and base-image cleanup";
+    description = "Hourly Aspen Docker and base-image cleanup";
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnCalendar = "daily";
+      OnCalendar = "hourly";
       Persistent = true;
     };
   };
