@@ -101,7 +101,7 @@ in
         trap 'rm -f "$refs"' EXIT
         for qcow in /var/lib/docker/volumes/*-vm/_data/root.qcow2; do
           [ -f "$qcow" ] || continue
-          grep -aoE '/base/[^[:cntrl:]]+\.ext4' "$qcow" | sed 's|^/base/||' >> "$refs" || true
+          head -c 4096 "$qcow" | grep -aoE '/base/[^[:cntrl:]]+\.ext4' | sed 's|^/base/||' >> "$refs" || true
         done
         find "$base_dir" -maxdepth 1 -type f -name '*.ext4' -mmin +360 | while read -r img; do
           name=$(basename "$img")
