@@ -14,9 +14,10 @@ pkgs.writeShellApplication {
       if [ "$size_kb" -gt "$limit_kb" ]; then
         find "$cache" -type f -printf '%T@ %s %p\n' | sort -n |
           while read -r _ bytes path; do
-            [ "$size_kb" -gt "$limit_kb" ] || break
-            rm -f "$path"
-            size_kb=$((size_kb - bytes / 1024))
+            if [ "$size_kb" -gt "$limit_kb" ]; then
+              rm -f "$path"
+              size_kb=$((size_kb - bytes / 1024))
+            fi
           done
       fi
       du -sh "$cache"
