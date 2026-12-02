@@ -29,7 +29,6 @@
     erlang
     postgresql
     cockpit
-    zstd # Aspen's Kata updater unpacks .tar.zst bundles
     # Stable's awscli2 lacks `aws agent-toolkit`.
     inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.awscli2
     uv
@@ -41,10 +40,6 @@
       dates = "daily";
       # Keep aspen-machine-host containers untouched by periodic pruning.
       flags = [ "--all" "--filter=until=24h" "--filter=label!=aspen.computer" ];
-    };
-    daemon.settings.runtimes.aspen-kata = {
-      runtimeType = "/opt/aspen/kata/bin/containerd-shim-kata-v2";
-      options.ConfigPath = "/opt/aspen/kata/configuration.toml";
     };
   };
 

@@ -59,10 +59,10 @@ in
   };
 
   systemd.services.aspen-docker-cleanup = {
-    description = "Clean up Aspen CI Docker artifacts and old aspen-ch-base images";
+    description = "Clean up Aspen CI Docker artifacts";
     after = [ "docker.service" ];
     requires = [ "docker.service" ];
-    path = with pkgs; [ config.virtualisation.docker.package coreutils findutils gnugrep gnused psmisc ];
+    path = with pkgs; [ config.virtualisation.docker.package coreutils ];
     serviceConfig.Type = "oneshot";
     script = ''
       set -euo pipefail
@@ -94,31 +94,11 @@ in
 
       # Separate from autoPrune because Docker rejects --volumes with --filter=until.
       docker volume prune -f
-
-      base_dir=/var/lib/docker/volumes/aspen-ch-base/_data
-      if [ -d "$base_dir" ]; then
-        refs=$(mktemp)
-        trap 'rm -f "$refs"' EXIT
-        for qcow in /var/lib/docker/volumes/*-vm/_data/root.qcow2; do
-          [ -f "$qcow" ] || continue
-          head -c 4096 "$qcow" | grep -aoE '/base/[^[:cntrl:]]+\.ext4' | sed 's|^/base/||' >> "$refs" || true
-        done
-        find "$base_dir" -maxdepth 1 -type f -name '*.ext4' -mmin +360 | while read -r img; do
-          name=$(basename "$img")
-          if grep -Fqx "$name" "$refs"; then
-            continue
-          fi
-          if fuser -s "$img" 2>/dev/null; then
-            continue
-          fi
-          rm -f "$img"
-        done
-      fi
     '';
   };
 
   systemd.timers.aspen-docker-cleanup = {
-    description = "Hourly Aspen Docker and base-image cleanup";
+    description = "Hourly Aspen CI Docker cleanup";
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnCalendar = "hourly";
