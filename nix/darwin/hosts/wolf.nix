@@ -3,6 +3,7 @@
 let
   rotatePython = pkgs.python3.withPackages (ps: [ ps.fastapi ps.httpx ps.uvicorn ]);
   rotateDir = "/Users/mikaelweiss/.local/share/claude-rotate";
+  goCacheTrim = import ../../go-cache-trim.nix pkgs;
 in
 {
   networking.hostName = "wolf";
@@ -76,6 +77,20 @@ in
     # Remote Login admits admins only, so pip joins its access group.
     dseditgroup -o edit -a pip -t user com.apple.access_ssh
   '';
+
+  # The Aspen runners share one Go build cache.
+  launchd.daemons.go-cache-trim.serviceConfig = {
+    UserName = "mikaelweiss";
+    ProgramArguments = [
+      "/bin/sh"
+      "-c"
+      "/bin/wait4path /nix/store && exec ${goCacheTrim}/bin/go-cache-trim /Users/mikaelweiss/actions-runner-cache/go-build"
+    ];
+    RunAtLoad = true;
+    StartInterval = 3600;
+    StandardOutPath = "/tmp/go-cache-trim.log";
+    StandardErrorPath = "/tmp/go-cache-trim.log";
+  };
 
   # The runners need Docker after every restart. Docker's own start-at-login
   # setting lives in a Group Container that macOS blocks Terminal from writing.

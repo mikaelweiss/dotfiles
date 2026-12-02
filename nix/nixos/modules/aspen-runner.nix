@@ -58,6 +58,25 @@ in
     aspen-linux-2 = runner "elm-2";
   };
 
+  # Each runner keeps its own Go build cache under its work directory.
+  systemd.services.go-cache-trim = {
+    description = "Bound the Aspen runners' Go build caches";
+    serviceConfig = {
+      Type = "oneshot";
+      User = user;
+      ExecStart = "${import ../../go-cache-trim.nix pkgs}/bin/go-cache-trim ${home}/elm-1/actions-runner-cache/go-build ${home}/elm-2/actions-runner-cache/go-build";
+    };
+  };
+
+  systemd.timers.go-cache-trim = {
+    description = "Hourly Go build cache trim";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "hourly";
+      Persistent = true;
+    };
+  };
+
   systemd.services.aspen-docker-cleanup = {
     description = "Clean up Aspen CI Docker artifacts";
     after = [ "docker.service" ];
