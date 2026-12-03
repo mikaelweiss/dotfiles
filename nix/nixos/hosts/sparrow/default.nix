@@ -39,6 +39,7 @@
   # Elm pulls disc rips from sparrow.
   users.users.mikaelweiss.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOblJ/RxhoeC0kmf1Q0WUK9AXoH9aY3ZMzGmaOctgy/S mikaelweiss@elm"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE0J9Num98WtcHsDbuHYL7y7/dix31L723xLqrgpgybY mikaelweiss@wolf"
   ];
 
   # Agents run on the Macs and elm. Every npm global is supply chain exposure
