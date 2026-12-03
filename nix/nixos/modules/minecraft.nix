@@ -67,9 +67,15 @@ let
     key = builtins.hashString "sha256" (geyserSource.src.rev + builtins.hashFile "sha256" ./geyser-splitscreen.patch);
   in "/var/lib/geyser-splitscreen/${builtins.substring 0 16 key}.jar";
 
+  # lazymc SIGKILLs this script when the server misses its start or stop
+  # timeout, which skips the traps, so a watcher stops the container then.
   runContainer = n: pkgs.writeShellScript "run-${n}" ''
     systemctl start podman-${n}.service
+    runner=$$
+    ( while kill -0 "$runner" 2>/dev/null; do sleep 5; done; systemctl stop podman-${n}.service ) &
+    watcher=$!
     trap 'systemctl stop podman-${n}.service' TERM INT
+    trap 'kill "$watcher" 2>/dev/null' EXIT
     while systemctl is-active --quiet podman-${n}.service; do sleep 5 & wait $!; done
   '';
 
@@ -287,7 +293,11 @@ in
     podman-minecraft-server.preStart = setVoiceChat "minecraft-server" "s/^port=.*/port=24456/";
   })
   (lib.mkIf cfg.public {
-    podman-skyblock.preStart = setGeyserPort "skyblock" "plugins/Geyser-Spigot/config.yml";
+    # Every Geyser build is named Geyser-Spigot.jar, and the image keeps a
+    # file it already has, so removing it fetches the current build.
+    podman-skyblock.preStart = ''
+      rm -f ${dataRoot}/skyblock/data/plugins/Geyser-Spigot.jar
+    '' + setGeyserPort "skyblock" "plugins/Geyser-Spigot/config.yml";
   })
   (lib.mkIf cfg.shire {
     geyser-splitscreen = {
