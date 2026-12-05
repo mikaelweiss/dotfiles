@@ -257,7 +257,7 @@ in
   (lib.mkIf config.system.autoUpgrade.enable {
     nixos-upgrade.serviceConfig.ExecCondition = pkgs.writeShellScript "minecraft-servers-empty" ''
       for n in ${lib.escapeShellArgs names}; do
-        players=$(${config.virtualisation.podman.package}/bin/podman exec "$n" rcon-cli list) || continue
+        players=$(${config.virtualisation.podman.package}/bin/podman exec "$n" rcon-cli list 2>/dev/null) || continue
         case $players in "There are 0 of"*) ;; *) echo "$n: $players"; exit 1 ;; esac
       done
     '';
