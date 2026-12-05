@@ -89,7 +89,7 @@ nix-rebuild() {
     echo "Use nix-rebuild-oak on oak."
     return 1
   fi
-  nix-update || return 1
+  git -C ~/code/dotfiles pull -q --ff-only || return 1
   if [[ "$OSTYPE" == darwin* ]]; then
     sudo darwin-rebuild switch --flake ~/code/dotfiles/nix#$(scutil --get LocalHostName)
   else
@@ -115,7 +115,7 @@ _nix_rebuild_with_revert() {
     return 1
   fi
 
-  nix-update || return 1
+  git -C ~/code/dotfiles pull -q --ff-only || return 1
   local old=$(readlink -f $profile) new
   new=$(nix build --no-link --print-out-paths \
     ~/code/dotfiles/nix#nixosConfigurations.$(hostname -s).config.system.build.toplevel) || return 1
