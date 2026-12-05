@@ -5,6 +5,7 @@
     ./hardware.nix
     ./disko.nix
     ../../modules/sites.nix
+    ../../modules/aspen-figcraft.nix
     ../../modules/cloudflared.nix
     ../../modules/minecraft.nix
     ../../modules/backups.nix
@@ -27,7 +28,7 @@
     servers = [ "the-shire" "rexburg-friends" "skyblock" "minecraft-server" ];
   in {
     enable = true;
-    units = sites ++ [ "postgresql" "cloudflared-tunnel-a799dbbd-a209-44f5-a997-e4b90226ece9" "podman-the-shire" "weiss-status-server" "weiss-status-console" ]
+    units = sites ++ [ "postgresql" "cloudflared-tunnel-a799dbbd-a209-44f5-a997-e4b90226ece9" "aspen-figcraft-kits-server" "aspen-figcraft-relay" "podman-the-shire" "weiss-status-server" "weiss-status-console" ]
       ++ map (n: "lazymc-${n}") (lib.remove "the-shire" servers);
     logUnits = sites;
     minecraft = map (n: { id = n; container = n; data = "/var/lib/minecraft/${n}/data"; }) servers;

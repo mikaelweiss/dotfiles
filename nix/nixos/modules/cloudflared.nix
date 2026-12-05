@@ -29,6 +29,8 @@ in
         "sitecompare.weisssolutions.org" = "http://localhost:4013";
         "standardworkscorpus.org" = "http://localhost:4012";
         "api.standardworkscorpus.org" = "http://localhost:4012";
+        "figcraft-relay.aspengrove.app" = "http://localhost:4014";
+        "figcraft-kits.aspengrove.app" = "http://localhost:4016";
         "status.weissfamily.us" = "http://localhost:8470";
       };
     };
