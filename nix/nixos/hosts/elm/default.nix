@@ -7,6 +7,7 @@
     ../../modules/dvd-ripping.nix
     ../../modules/aspen-runner.nix
     ../../modules/antigravity-cli.nix
+    ../../modules/auto-upgrade.nix
   ];
 
   networking.hostName = "elm";

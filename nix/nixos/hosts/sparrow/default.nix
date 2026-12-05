@@ -9,6 +9,7 @@
     ../../modules/minecraft.nix
     ../../modules/backups.nix
     ../../modules/dvd-ripping.nix
+    ../../modules/auto-upgrade.nix
   ];
 
   resticBackups.sparrowState = true;

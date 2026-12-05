@@ -13,6 +13,7 @@ in
     ../../modules/gitri.nix
     ../../modules/backups.nix
     ../../modules/pihole.nix
+    ../../modules/auto-upgrade.nix
   ];
 
   networking.hostName = "pika";

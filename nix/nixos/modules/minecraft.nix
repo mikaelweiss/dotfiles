@@ -252,6 +252,16 @@ in
   };
 
   systemd.services = lib.mkMerge [
+  # A switch restarts any server whose config changed, so the nightly upgrade waits for empty servers.
+  # A sleeping server has no container to ask, and nobody is on it.
+  (lib.mkIf config.system.autoUpgrade.enable {
+    nixos-upgrade.serviceConfig.ExecCondition = pkgs.writeShellScript "minecraft-servers-empty" ''
+      for n in ${lib.escapeShellArgs names}; do
+        players=$(${config.virtualisation.podman.package}/bin/podman exec "$n" rcon-cli list) || continue
+        case $players in "There are 0 of"*) ;; *) echo "$n: $players"; exit 1 ;; esac
+      done
+    '';
+  })
   # Podman pulls the image on first start, which raced DNS at boot.
   (lib.genAttrs (map (n: "podman-${n}") names) (_: {
     after = [ "network-online.target" ];
