@@ -25,7 +25,7 @@ in
   services.weiss-status.sensor.smart = false;
   services.weiss-status.agent = {
     enable = true;
-    units = [ "pihole-ftl" "cloudflare-dyndns" ];
+    units = [ "pihole-ftl" "dnscrypt-proxy" "cloudflare-dyndns" ];
     logUnits = [ "pihole-ftl" ];
     throttle = true;
     # Oak lives on another network, so the house's internet is watched from here.

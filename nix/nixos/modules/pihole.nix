@@ -39,7 +39,7 @@
       }
     ];
     settings.dns = {
-      upstreams = [ "1.1.1.1" "1.0.0.1" ];
+      upstreams = [ "127.0.0.1#5053" ];
       # The default answers only directly connected subnets, which shuts out tailnet peers.
       listeningMode = "ALL";
       # The Q1000K drops LAN connections to its own WAN address, so the house reaches sparrow directly.
@@ -70,6 +70,26 @@
     after = [ "time-sync.target" ];
     wants = [ "time-sync.target" ];
     startAt = "weekly";
+  };
+
+  # Plain DNS to Cloudflare would show every lookup to the ISP, so FTL forwards over DoH.
+  # The stamps pin Cloudflare's IPs, so no hostname is looked up in plain text to reach them.
+  services.dnscrypt-proxy = {
+    enable = true;
+    upstreamDefaults = false;
+    settings = {
+      listen_addresses = [ "127.0.0.1:5053" ];
+      netprobe_address = "1.1.1.1:53";
+      server_names = [ "cloudflare" "cloudflare-secondary" ];
+      static = {
+        cloudflare.stamp = "sdns://AgcAAAAAAAAABzEuMS4xLjEAEmRucy5jbG91ZGZsYXJlLmNvbQovZG5zLXF1ZXJ5";
+        cloudflare-secondary.stamp = "sdns://AgcAAAAAAAAABzEuMC4wLjEAEmRucy5jbG91ZGZsYXJlLmNvbQovZG5zLXF1ZXJ5";
+      };
+    };
+  };
+  systemd.services.pihole-ftl = {
+    wants = [ "dnscrypt-proxy.service" ];
+    after = [ "dnscrypt-proxy.service" ];
   };
 
   # The dashboard has no password, so it is reached over Tailscale only.
