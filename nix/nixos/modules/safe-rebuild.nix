@@ -38,9 +38,11 @@ let
         exit
       fi
 
+      # Units that failed under the bad system would fail every later health check.
       revert_now() {
         systemctl start $revert.service
         systemctl stop $revert.timer
+        systemctl reset-failed
         exit 1
       }
 
