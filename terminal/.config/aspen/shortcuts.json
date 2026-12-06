@@ -1,4 +1,7 @@
 {
   "chat.next": "Ctrl+j",
-  "chat.previous": "Ctrl+k"
+  "chat.previous": "Ctrl+k",
+  "section.architect": "Ctrl+e",
+  "thread.next": "Ctrl+l",
+  "thread.previous": "Ctrl+h"
 }
