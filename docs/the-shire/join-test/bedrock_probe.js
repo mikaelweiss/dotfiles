@@ -1,0 +1,10 @@
+const bedrock = require('bedrock-protocol')
+const [host, port, name] = process.argv.slice(2)
+const done = (ok, msg) => { console.log(`RESULT ${ok ? 'PASS' : 'FAIL'}: ${msg}`); process.exit(ok ? 0 : 1) }
+setTimeout(() => done(false, 'timed out before spawning'), 60000)
+const client = bedrock.createClient({ host, port: Number(port), username: name, offline: true, skipPing: true })
+client.on('play_status', p => console.log('play_status', p.status))
+client.on('spawn', () => { console.log('spawned, staying 15s'); setTimeout(() => done(true, 'in game for 15s'), 15000) })
+client.on('disconnect', p => done(false, 'disconnected: ' + JSON.stringify(p)))
+client.on('kick', p => done(false, 'kicked: ' + JSON.stringify(p)))
+client.on('error', e => console.log('error:', e.message))

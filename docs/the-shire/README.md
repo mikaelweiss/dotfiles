@@ -1,6 +1,16 @@
 # The Shire
 
-Two mods on the Shire do not come from Modrinth: a patched Geyser and Requisition.
+Three mods on the Shire do not come from Modrinth: a patched Geyser, Requisition, and No Villager Pickup.
+
+## Adding a mod
+
+A mod that adds items, blocks, or other game content locks out Bedrock players and anyone on Java without the mod. Fabric API kicks them with "This server requires Fabric Loader and Fabric API installed on your client". Before adding a mod to the Shire's `MODRINTH_PROJECTS`, commit the change, `git pull` on sparrow, and run:
+
+```bash
+sudo ~/code/dotfiles/docs/the-shire/join-test/run.sh
+```
+
+It starts a throwaway server with the Shire's mod list from `minecraft.nix` and joins it with an unmodded Java client and a Bedrock client. To test a hand-built jar, pass every hand-installed jar as arguments: the Geyser and Requisition jars from `mods/`, and the new build.
 
 ## Restarting the Shire
 
@@ -89,3 +99,17 @@ sudo install -m 0644 -o minecraft -g minecraft /tmp/requisition-<new>.jar /var/l
 sudo rm /var/lib/minecraft/the-shire/data/mods/requisition-<old>.jar
 sudo systemctl restart podman-the-shire
 ```
+
+## No Villager Pickup
+
+Villager Ordinance adds one item, a picked-up villager, so on its own it locks out Bedrock players and Java players without it. Mikael's mod `~/code/minecraft-mods/no-villager-pickup` skips that item and turns villager pickup off. Players who install Villager Ordinance get everything else.
+
+It patches one Villager Ordinance build, which `MODRINTH_PROJECTS` pins by version ID. Like Requisition, its jar is copied into `mods/` by hand. It depends on that exact build, so the Shire does not start if the two disagree.
+
+To update Villager Ordinance:
+
+1. Find the new Fabric build's version ID: `curl -s 'https://api.modrinth.com/v2/project/villager-ordinance/version?loaders=["fabric"]&game_versions=["<minecraft version>"]'`.
+2. In the mod, set `villager_ordinance_version_id` in `gradle.properties` and the `villager_ordinance` version in `fabric.mod.json`. Bump `mod_version`, then `./gradlew build`.
+3. Set the same ID in `MODRINTH_PROJECTS`, commit, and `git pull` on sparrow.
+4. `scp` the jar to sparrow and run the join test with it. If it fails, the new build adds something else to skip.
+5. While nobody is online, install the jar like Requisition's, delete the old one, and `nix-rebuild`.

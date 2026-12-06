@@ -233,7 +233,8 @@ in
         TYPE = "FABRIC";
         MEMORY = "4G";
         VERSION = version;
-        MODRINTH_PROJECTS = "floodgate,fabric-api,fallingtree,journeymap,appleskin,x-to-xray,lithium,krypton,simple-voice-chat,jamlib,rightclickharvest";
+        # Pinned to the build no-villager-pickup patches. docs/the-shire
+        MODRINTH_PROJECTS = "floodgate,fabric-api,fallingtree,journeymap,appleskin,x-to-xray,lithium,krypton,simple-voice-chat,jamlib,rightclickharvest,villager-ordinance:eWepVj2r,ferrite-core,chunky,spark";
         MODRINTH_ALLOWED_VERSION_TYPE = "beta";
         ENFORCE_SECURE_PROFILE = "false";
         MOTD = "The Shire";
