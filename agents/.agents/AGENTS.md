@@ -133,3 +133,11 @@ When done, commit code. The only time I don't want you to commit the code is if 
   I want you to always assume that your most recent message is the only thing I can see. You should never assume I read any of your previous messages, and shouldn't reference things from earlier as if I've read every line. I haven't. I've only read your most recent message.
   Keep all relevant info in your most recent message even if you repeat yourself 'till it's clear that I've read and addressed what you've said. I always want to have all the info I need to make an informed decision about things. If there's a lot of info, then you can simply list the questions or decisions I need to make and then I'll ask about them one by one when I'm ready. But listing questions for me to work through when I get to it, and assuming I've read all your previous messages are two very different things. One is helpful, and the other is frustrating.
 </important>
+
+<important if="you're done with a task">
+  Make sure that there are no running shells or sub-agents when you finish a task. Otherwise I have no way of knowing that you are done because my Herdr desktop app still shows "working" if there are sub-agents or shells running. When you finish a task, stop all shells and sub-agents so I know you're done.
+</important>
+
+<important if="you are about to do literally anything">
+  90% of the time I'm chatting and want to understand something before diving into an issue. DO NOT IMPLEMENT ANYTHING WITHOUT FIRST SAYING WHAT YOU'RE GOING TO DO AND GETTING MY APPROVAL.
+</important>
