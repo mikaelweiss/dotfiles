@@ -6,6 +6,7 @@
     ./disko.nix
     ../../modules/backups.nix
     ../../modules/pihole.nix
+    ../../modules/safe-rebuild.nix
   ];
 
   resticBackups.server = true;

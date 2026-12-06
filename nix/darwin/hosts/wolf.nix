@@ -78,6 +78,20 @@ in
     dseditgroup -o edit -a pip -t user com.apple.access_ssh
   '';
 
+  # Builds from GitHub so the nightly run never touches the checkout mutagen syncs.
+  # The command names no store path, so a switch never reloads this daemon mid-run.
+  launchd.daemons.nightly-rebuild.serviceConfig = {
+    EnvironmentVariables.PATH = "/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+    ProgramArguments = [
+      "/bin/sh"
+      "-c"
+      "/bin/wait4path /nix/store && exec darwin-rebuild switch --refresh --flake 'github:mikaelweiss/dotfiles?dir=nix#wolf'"
+    ];
+    StartCalendarInterval = [{ Hour = 4; Minute = 0; }];
+    StandardOutPath = "/tmp/nightly-rebuild.log";
+    StandardErrorPath = "/tmp/nightly-rebuild.log";
+  };
+
   # The Aspen runners share one Go build cache.
   launchd.daemons.go-cache-trim.serviceConfig = {
     UserName = "mikaelweiss";

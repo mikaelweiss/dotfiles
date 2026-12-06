@@ -75,10 +75,11 @@ alias venv='source .venv/bin/activate'
 alias xc='sh ~/code/dotfiles/resize-xcode.sh'
 alias :q='exit'
 # flake.lock pins every input, so every machine builds the same versions.
-# nix-update moves the pins to each branch head and shares them through git.
+# Only the Air moves the pins, since only it has a gh login to lift GitHub's rate limit.
+# The other machines build what it pushed, by hand or nightly.
 nix-update() {
   local repo=~/code/dotfiles
-  git -C $repo pull -q --ff-only || return 1
+  git -C $repo pull -q --ff-only --no-rebase || return 1
   nix flake update --flake $repo/nix --option access-tokens "github.com=$(gh auth token)" || return 1
   git -C $repo diff --quiet -- nix/flake.lock && return
   git -C $repo commit -q -m "chore: update flake inputs" -- nix/flake.lock || return 1
@@ -89,72 +90,28 @@ nix-rebuild() {
     echo "Use nix-rebuild-oak on oak."
     return 1
   fi
-  git -C ~/code/dotfiles pull -q --ff-only || return 1
+  if [[ "$OSTYPE" == darwin* && $(scutil --get LocalHostName) == Mikaels-MacBook-Air ]]; then
+    nix-update || return 1
+  else
+    git -C ~/code/dotfiles pull -q --ff-only --no-rebase || return 1
+  fi
   if [[ "$OSTYPE" == darwin* ]]; then
     sudo darwin-rebuild switch --flake ~/code/dotfiles/nix#$(scutil --get LocalHostName)
   else
     sudo nixos-rebuild switch --flake ~/code/dotfiles/nix
   fi
 }
-
-# Nobody can reach oak's console, so a bad switch must undo itself. A timer
-# switches back to the previous system unless a fresh SSH session proves the
-# new one still lets people in.
-_nix_rebuild_with_revert() {
-  local revert=nix-rebuild-revert profile=/nix/var/nix/profiles/system
-  if [[ $1 == keep ]]; then
-    if ! systemctl is-active -q $revert.timer; then
-      echo "No revert is pending. Running: $(readlink -f /run/current-system)"
-      return 1
-    fi
-    sudo systemctl stop $revert.timer && echo "Kept $(readlink -f $profile)."
-    return
-  fi
-  if systemctl is-active -q $revert.timer; then
-    echo "A revert is pending. Run 'nix-rebuild-oak keep' from a new SSH session, or let it revert."
-    return 1
-  fi
-
-  git -C ~/code/dotfiles pull -q --ff-only || return 1
-  local old=$(readlink -f $profile) new
-  new=$(nix build --no-link --print-out-paths \
-    ~/code/dotfiles/nix#nixosConfigurations.$(hostname -s).config.system.build.toplevel) || return 1
-  if [[ $new == $old ]]; then
-    echo "Already up to date."
-    return
-  fi
-
-  sudo systemd-run --quiet --collect --on-active=10min --unit=$revert -p Type=oneshot \
-    /bin/sh -c "$old/sw/bin/nix-env -p $profile --set $old && $old/bin/switch-to-configuration switch" || return 1
-  # A transient unit keeps switching even if this SSH session drops mid-activation.
-  if ! sudo systemd-run --quiet --collect --wait --pipe --unit=nix-rebuild-switch \
-    /bin/sh -c "$old/sw/bin/nix-env -p $profile --set $new && $new/bin/switch-to-configuration switch"; then
-    echo "Switch failed. Reverting now."
-    sudo systemctl start $revert.service; sudo systemctl stop $revert.timer
-    return 1
-  fi
-
-  # The switch restarts tailscaled, which takes a few seconds to rejoin the tailnet.
-  local tailnet=0 attempt
-  for attempt in {1..12}; do
-    tailscale ping --tsmp -c 1 --timeout 5s elm >/dev/null 2>&1 && { tailnet=1; break }
-    sleep 5
-  done
-  local failed=$(systemctl --failed --no-legend | wc -l)
-  if ! systemctl is-active -q sshd || ! systemctl is-active -q tailscaled || (( failed > 0 )) || (( ! tailnet )); then
-    echo "Health check failed (failed units: $failed). Reverting now."
-    sudo systemctl start $revert.service; sudo systemctl stop $revert.timer
-    return 1
-  fi
-  echo "Switched to $new."
-  echo "Open a new SSH session and run 'nix-rebuild-oak keep' within 10 minutes, or it reverts."
-}
 nix-rebuild-oak() {
   if [[ $(hostname -s) != oak ]]; then
     echo "nix-rebuild-oak only runs on oak."
     return 1
   fi
-  _nix_rebuild_with_revert "$@"
+  if [[ $1 == keep ]]; then
+    sudo safe-rebuild keep
+    return
+  fi
+  git -C ~/code/dotfiles pull -q --ff-only --no-rebase || return 1
+  sudo safe-rebuild switch ~/code/dotfiles/nix
 }
 alias nix-config='nvim ~/code/dotfiles/nix/shared.nix'
 alias nix-clean='nix-collect-garbage --delete-older-than 7d && sudo nix-collect-garbage --delete-older-than 7d && nix-store --optimise'
