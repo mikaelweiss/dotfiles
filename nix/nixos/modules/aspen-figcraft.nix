@@ -50,12 +50,15 @@ EOF
   '';
 in
 {
+  imports = [ ./dmz.nix ];
+
   users.users.${user} = {
     isSystemUser = true;
     group = user;
     home = stateDir;
   };
   users.groups.${user} = { };
+  dmz.users = [ user ];
 
   systemd.tmpfiles.rules = [
     "d ${baseDir} 0755 root root -"

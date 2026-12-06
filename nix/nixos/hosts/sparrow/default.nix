@@ -52,6 +52,9 @@
   networking.networkmanager.enable = false;
   networking.useDHCP = true;
 
+  # SSH reaches sparrow over Tailscale, not LAN or WAN.
+  services.openssh.openFirewall = false;
+
   # Tailscale on Linux sends to a peer's IPv6 link-local address without its
   # interface zone, so replies to LAN peers never arrive. Without IPv6 on eno1
   # Tailscale can only pick working paths.

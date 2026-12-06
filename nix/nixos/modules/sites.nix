@@ -347,7 +347,7 @@ in
     rubrix = static "rubrix" 4007;
 
     vault = mkService "vault" {
-      serviceConfig.ExecStart = "${pkgs.python3}/bin/python3 -m http.server 4006 --directory /opt/vault/dist";
+      serviceConfig.ExecStart = "${pkgs.static-web-server}/bin/static-web-server --port 4006 --root /opt/vault/dist --page404 /opt/vault/dist/404/index.html --ignore-hidden-files=true";
     };
 
     mikaelmc = mkService "mikaelmc" {
