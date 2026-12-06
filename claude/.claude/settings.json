@@ -240,7 +240,8 @@
     "skill-creator@anthropic-plugin-directory": true,
     "slack@anthropic-plugin-directory": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
-    "swift-lsp@claude-plugins-official": true
+    "swift-lsp@claude-plugins-official": true,
+    "stripe@anthropic-plugin-directory": true
   },
   "extraKnownMarketplaces": {
     "svelte": {
