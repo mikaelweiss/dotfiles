@@ -22,5 +22,42 @@
         },
       },
     },
+    "wolf": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Wolf (oMLX)",
+      "options": {
+        "baseURL": "https://wolf.tail243cc9.ts.net/v1",
+        "apiKey": "omlx",
+        "headerTimeout": 600000,
+      },
+      "models": {
+        "Qwen4-35B-A3B-4bit": {
+          "name": "Qwen4 35B-A3B",
+          "attachment": true,
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "interleaved": {
+            "field": "reasoning_content",
+          },
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"],
+          },
+          "limit": {
+            "context": 262144,
+            "output": 32768,
+          },
+          "options": {
+            "reasoningEffort": "low",
+          },
+          "variants": {
+            "low": { "reasoningEffort": "low" },
+            "medium": { "reasoningEffort": "medium" },
+            "high": { "reasoningEffort": "high" },
+          },
+        },
+      },
+    },
   },
 }
