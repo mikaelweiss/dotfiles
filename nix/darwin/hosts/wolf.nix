@@ -122,7 +122,7 @@ in
     ];
     EnvironmentVariables = {
       OLLAMA_HOST = "100.87.200.112:11435";
-      OLLAMA_CONTEXT_LENGTH = "65536";
+      OLLAMA_CONTEXT_LENGTH = "131072";
       OLLAMA_NUM_PARALLEL = "1";
       OLLAMA_MAX_LOADED_MODELS = "1";
       OLLAMA_KEEP_ALIVE = "30m";
