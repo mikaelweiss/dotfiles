@@ -113,6 +113,27 @@ in
     RunAtLoad = true;
   };
 
+  # Bind to wolf's Tailscale IP so it stays tailnet-only without Ollama's loopback
+  # Host header 403. User agent so Metal GPU access stays in the login session.
+  launchd.user.agents.ollama.serviceConfig = {
+    ProgramArguments = [
+      "/Applications/Ollama.app/Contents/Resources/ollama"
+      "serve"
+    ];
+    EnvironmentVariables = {
+      OLLAMA_HOST = "100.87.200.112:11435";
+      OLLAMA_CONTEXT_LENGTH = "65536";
+      OLLAMA_NUM_PARALLEL = "1";
+      OLLAMA_MAX_LOADED_MODELS = "1";
+      OLLAMA_KEEP_ALIVE = "30m";
+    };
+    RunAtLoad = true;
+    KeepAlive = true;
+    ThrottleInterval = 15;
+    StandardOutPath = "/tmp/ollama.log";
+    StandardErrorPath = "/tmp/ollama.log";
+  };
+
   homebrew.brews = [
     "tailscale"
     "openjdk@21" # setup/wolf points the runners' JAVA_HOME here for the Android builds

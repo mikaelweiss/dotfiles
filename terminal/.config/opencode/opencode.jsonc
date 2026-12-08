@@ -22,5 +22,38 @@
         },
       },
     },
+    "wolf": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Wolf (Ollama)",
+      "options": {
+        "baseURL": "http://wolf.tail243cc9.ts.net:11435/v1",
+        "apiKey": "ollama",
+      },
+      "models": {
+        "inkling-2-mini:26b-a5b-nvfp4": {
+          "name": "Inkling 2 Mini",
+          "attachment": true,
+          "reasoning": true,
+          "tool_call": true,
+          "temperature": true,
+          "modalities": {
+            "input": ["text", "image"],
+            "output": ["text"],
+          },
+          "limit": {
+            "context": 65536,
+            "output": 16384,
+          },
+          "options": {
+            "reasoningEffort": "medium",
+          },
+          "variants": {
+            "low": { "reasoningEffort": "low" },
+            "medium": { "reasoningEffort": "medium" },
+            "high": { "reasoningEffort": "high" },
+          },
+        },
+      },
+    },
   },
 }
