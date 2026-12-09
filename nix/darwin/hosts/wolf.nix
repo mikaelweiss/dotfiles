@@ -15,9 +15,9 @@ let
       trap 'rm -f "$tmp"' EXIT
       chmod 600 "$tmp"
       if [ -f "$settings" ]; then
-        jq '.idle_timeout.idle_timeout_seconds = 1800' "$settings" > "$tmp"
+        jq '.idle_timeout.idle_timeout_seconds = 900' "$settings" > "$tmp"
       else
-        jq -n '{ idle_timeout: { idle_timeout_seconds: 1800 } }' > "$tmp"
+        jq -n '{ idle_timeout: { idle_timeout_seconds: 900 } }' > "$tmp"
       fi
       mv "$tmp" "$settings"
       trap - EXIT
