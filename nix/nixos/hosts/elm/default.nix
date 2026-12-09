@@ -19,7 +19,7 @@
 
   services.weiss-status.agent = {
     enable = true;
-    units = [ "jellyfin" "ilovemywife" "github-runner-aspen-linux-1" "github-runner-aspen-linux-2" "aspen-machine-host" "docker" ];
+    units = [ "jellyfin" "ilovemywife" "github-runner-aspen-linux-1" "aspen-machine-host" "docker" ];
     logUnits = [ "jellyfin" "ilovemywife" ];
     gpu = true;
   };

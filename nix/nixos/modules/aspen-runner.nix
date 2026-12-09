@@ -1,9 +1,8 @@
-# GitHub Actions runners for Aspen Grove's Linux release builds. Only jobs
+# GitHub Actions runner for Aspen Grove's Linux Docker and release builds. Only jobs
 # that ask for the aspen-linux label run here: without the default labels,
 # the Mac runners' `runs-on: self-hosted` jobs never land on this machine.
-# Two runners let the x86_64 and aarch64 builds run side by side. The
-# aarch64 build bundles its AppImage in an emulated container, since Tauri
-# can't cross-compile one.
+# The aarch64 release build bundles its AppImage in an emulated container, since
+# Tauri can't cross-compile one.
 #
 # A runner registers with the token in tokenFile when its settings change.
 # Registration tokens last an hour, so write a fresh one before changing them:
@@ -50,21 +49,19 @@ in
 
   systemd.tmpfiles.rules = [
     "d ${home}/elm-1 0750 ${user} ${user} -"
-    "d ${home}/elm-2 0750 ${user} ${user} -"
   ];
 
   services.github-runners = {
     aspen-linux-1 = runner "elm-1";
-    aspen-linux-2 = runner "elm-2";
   };
 
   # Each runner keeps its own Go build cache under its work directory.
   systemd.services.go-cache-trim = {
-    description = "Bound the Aspen runners' Go build caches";
+    description = "Bound the Aspen runner's Go build cache";
     serviceConfig = {
       Type = "oneshot";
       User = user;
-      ExecStart = "${import ../../go-cache-trim.nix pkgs}/bin/go-cache-trim ${home}/elm-1/actions-runner-cache/go-build ${home}/elm-2/actions-runner-cache/go-build";
+      ExecStart = "${import ../../go-cache-trim.nix pkgs}/bin/go-cache-trim ${home}/elm-1/actions-runner-cache/go-build";
     };
   };
 
