@@ -1,14 +1,14 @@
 #!/bin/zsh
 # Sets up a Mac mini as wolf, then checks every piece. Run it on the Mac,
 # logged in as mikaelweiss:
-#   /bin/zsh -c "$(curl -fsSL https://raw.githubusercontent.com/MikaelWeiss/dotfiles/main/setup/wolf)"
+#   /bin/zsh -c "$(curl -fsSL https://raw.githubusercontent.com/mikaelweiss/dotfiles/main/setup/wolf)"
 # Every step skips what is already done and repairs what isn't, so rerun it
 # whenever a check fails or the config changes.
 set -euo pipefail
 
 host=wolf
 user=mikaelweiss
-github_user=MikaelWeiss
+github_user=mikaelweiss
 dotfiles=$HOME/code/dotfiles
 rotate=$HOME/.local/share/claude-rotate
 runners=$HOME/actions-runners

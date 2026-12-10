@@ -7,7 +7,7 @@ To set up wolf, the Mac mini, run this on it. It checks every piece at the
 end, and rerunning it repairs whatever failed:
 
 ```
-/bin/zsh -c "$(curl -fsSL https://raw.githubusercontent.com/MikaelWeiss/dotfiles/main/setup/wolf)"
+/bin/zsh -c "$(curl -fsSL https://raw.githubusercontent.com/mikaelweiss/dotfiles/main/setup/wolf)"
 ```
 
 On any other Mac, clone this repo to `~/code/dotfiles` and run
