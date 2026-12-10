@@ -279,8 +279,7 @@
       "effortLevel": "high"
     },
     "claude-opus-5-5": {
-      "effortLevel": "high",
-      "autoCompactWindow": 600000
+      "effortLevel": "high"
     },
     "claude-sonnet-5-5": {
       "effortLevel": "high"
@@ -302,7 +301,7 @@
   "editorMode": "normal",
   "verbose": false,
   "preferredNotifChannel": "auto",
-  "autoCompactEnabled": false,
+  "autoCompactEnabled": true,
   "switchModelsOnFlag": true,
   "teammateMode": "auto",
   "remoteControlAtStartup": false,
@@ -311,5 +310,6 @@
   "voiceEnabled": true,
   "lsp": {
     "enabled": true
-  }
+  },
+  "autoCompactWindow": 750000
 }
