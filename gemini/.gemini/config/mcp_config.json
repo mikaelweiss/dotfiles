@@ -4,6 +4,8 @@
       "command": "/Users/mikaelweiss/.local/bin/figcraft-cli",
       "args": [
         "mcp",
+        "--automation-read-root",
+        "/Users/mikaelweiss/Library/CloudStorage/Homecloud-mikaelweiss/FigCraft",
         "--automation-write-root",
         "/Users/mikaelweiss/Library/CloudStorage/Homecloud-mikaelweiss/FigCraft"
       ]
