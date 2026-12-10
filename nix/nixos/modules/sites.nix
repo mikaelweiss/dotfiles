@@ -152,27 +152,36 @@ let
       echo "Deployed $dir"
     '';
   };
+  # Most pushes to Tally change the apps. Only server changes restart the server.
   deployTally = pkgs.writeShellApplication {
     name = "deploy-tally";
-    runtimeInputs = buildTools ++ [ pkgs.go pkgs.systemd ];
+    runtimeInputs = buildTools ++ [ pkgs.go pkgs.systemd pkgs.util-linux ];
     # The build expands its variables as the tally user, inside single quotes.
     excludeShellChecks = [ "SC2016" ];
     text = ''
+      exec 9>/tmp/deploy-tally.lock
+      flock 9
+
+      as_tally() { ${sudo} -u tally env PATH="$PATH" HOME=/opt/tally bash -c "set -e; cd /opt/tally; $1"; }
+
+      as_tally "[ -d repo ] || git clone https://github.com/mikaelweiss/tally repo
+        cd repo && git fetch origin main && git reset --hard origin/main"
+      server=$(as_tally "git -C repo rev-parse HEAD:server")
+      if [ "$server" = "$(as_tally "cat .deployed 2>/dev/null || true")" ]; then
+        echo "tally: server unchanged"
+        exit 0
+      fi
+
       echo "Deploying tally..."
-      ${sudo} -u tally env PATH="$PATH" HOME=/opt/tally bash -c '
-        set -e
-        cd /opt/tally
-        [ -d repo ] || git clone https://github.com/mikaelweiss/tally repo
-        cd repo
-        git fetch origin main
-        git reset --hard origin/main
-        cd server
+      as_tally '
+        cd repo/server
         CGO_ENABLED=0 go build -trimpath \
           -ldflags "-s -w -X main.version=$(git rev-parse --short HEAD)" \
           -o /opt/tally/tally-server.new ./cmd/tally-server
         mv /opt/tally/tally-server.new /opt/tally/tally-server
       '
       systemctl restart tally
+      as_tally "echo $server > .deployed"
       echo "Deployed tally"
     '';
   };
@@ -278,6 +287,7 @@ let
     (staticHook "mikaelmc")
     (staticHook "orbit")
     (bunHook "parlance")
+    (hook "tally" "${deployTally}/bin/deploy-tally" [])
     corpusHook
   ]);
 in
@@ -432,7 +442,7 @@ in
       description = "GitHub webhook deploy receiver";
       after = [ "network.target" ];
       wantedBy = [ "multi-user.target" ];
-      path = [ deployPhoenix deployNode deployBun deployCorpus ];
+      path = [ deployPhoenix deployNode deployBun deployCorpus deployTally ];
       preStart = ''
         secret=$(cat "$CREDENTIALS_DIRECTORY/secret")
         sed "s|@SECRET@|$secret|g" ${hooksTemplate} > /run/webhook/hooks.json
