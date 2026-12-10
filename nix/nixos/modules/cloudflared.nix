@@ -27,6 +27,7 @@ in
         "parlance.weisssolutions.org" = "http://localhost:4010";
         "orbit.weisssolutions.org" = "http://localhost:4011";
         "sitecompare.weisssolutions.org" = "http://localhost:4013";
+        "tally.weisssolutions.org" = "http://localhost:4017";
         "standardworkscorpus.org" = "http://localhost:4012";
         "api.standardworkscorpus.org" = "http://localhost:4012";
         "figcraft-relay.aspengrove.app" = "http://localhost:4014";

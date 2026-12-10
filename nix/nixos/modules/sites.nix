@@ -2,7 +2,7 @@
 
 let
   nodejs = pkgs.nodejs_22;
-  siteUsers = [ "portfolio" "weisssolutions" "pmgforrms" "rachelportfolio" "lunchninja" "vault" "rubrix" "mikaelmc" "asher" "parlance" "orbit" "corpus" "sitecompare" ];
+  siteUsers = [ "portfolio" "weisssolutions" "pmgforrms" "rachelportfolio" "lunchninja" "vault" "rubrix" "mikaelmc" "asher" "parlance" "orbit" "corpus" "sitecompare" "tally" ];
 
   buildTools = with pkgs; [ git openssh elixir_1_19 nodejs pnpm coreutils bash gnused gawk gnutar gzip curl gnumake gcc ];
   # The nix-store sudo is not setuid; only the wrapper works.
@@ -150,6 +150,30 @@ let
         git reset --hard origin/main
       "
       echo "Deployed $dir"
+    '';
+  };
+  deployTally = pkgs.writeShellApplication {
+    name = "deploy-tally";
+    runtimeInputs = buildTools ++ [ pkgs.go pkgs.systemd ];
+    # The build expands its variables as the tally user, inside single quotes.
+    excludeShellChecks = [ "SC2016" ];
+    text = ''
+      echo "Deploying tally..."
+      ${sudo} -u tally env PATH="$PATH" HOME=/opt/tally bash -c '
+        set -e
+        cd /opt/tally
+        [ -d repo ] || git clone https://github.com/mikaelweiss/tally repo
+        cd repo
+        git fetch origin main
+        git reset --hard origin/main
+        cd server
+        CGO_ENABLED=0 go build -trimpath \
+          -ldflags "-s -w -X main.version=$(git rev-parse --short HEAD)" \
+          -o /opt/tally/tally-server.new ./cmd/tally-server
+        mv /opt/tally/tally-server.new /opt/tally/tally-server
+      '
+      systemctl restart tally
+      echo "Deployed tally"
     '';
   };
   # The site and API live in the corpus repo's web folder and serve the latest
@@ -395,6 +419,15 @@ in
       };
     };
 
+    tally = mkService "tally" {
+      serviceConfig = {
+        EnvironmentFile = "/etc/tally/env";
+        StateDirectory = "tally";
+        StateDirectoryMode = "0700";
+        ExecStart = "/opt/tally/tally-server --mode=cloud --addr=127.0.0.1:4017 --db=/var/lib/tally/tally.sqlite";
+      };
+    };
+
     webhook = {
       description = "GitHub webhook deploy receiver";
       after = [ "network.target" ];
@@ -419,5 +452,5 @@ in
 
   systemd.tmpfiles.rules = [ "d /opt/deploy 0755 deploy deploy -" ];
 
-  environment.systemPackages = [ deployPhoenix deployNode deployBun deployStatic deployCorpus pkgs.elixir_1_19 nodejs pkgs.bun ];
+  environment.systemPackages = [ deployPhoenix deployNode deployBun deployStatic deployCorpus deployTally pkgs.elixir_1_19 nodejs pkgs.bun ];
 }

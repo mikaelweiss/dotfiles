@@ -52,13 +52,15 @@ let
     rm -rf ${stateDir}
     install -d -m 700 -o mikaelweiss ${stateDir} ${stateDir}/etc
     ${pkgs.util-linux}/bin/runuser -u postgres -- ${config.services.postgresql.package}/bin/pg_dumpall > ${stateDir}/pg_dumpall.sql
-    for d in portfolio weisssolutions lunchninja asher parlance corpus sitecompare cloudflared restic webhook status; do
+    for d in portfolio weisssolutions lunchninja asher parlance corpus sitecompare tally cloudflared restic webhook status; do
       [ -d /etc/$d ] && cp -a /etc/$d ${stateDir}/etc/
     done
     [ -d /var/lib/parlance/backups ] && cp -a /var/lib/parlance/backups ${stateDir}/parlance
     # .backup reads a consistent copy while the status server keeps writing.
     status_db=/var/lib/private/weiss-status-server/status.db
     [ -f $status_db ] && ${pkgs.sqlite}/bin/sqlite3 $status_db ".backup ${stateDir}/status.db"
+    tally_db=/var/lib/tally/tally.sqlite
+    [ -f $tally_db ] && ${pkgs.sqlite}/bin/sqlite3 $tally_db ".backup ${stateDir}/tally.sqlite"
     chown -R mikaelweiss ${stateDir}
   '';
 
