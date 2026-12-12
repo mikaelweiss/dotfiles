@@ -67,6 +67,9 @@ in
     aspen-linux-1 = runner "elm-1";
   };
 
+  # Ubuntu chroots run by rootfs.sh inherit PATH and expect standard FHS bin dirs.
+  systemd.services.github-runner-aspen-linux-1.path = [ "/usr/local" "/usr" "" ];
+
   # Each runner keeps its own Go build cache under its work directory.
   systemd.services.go-cache-trim = {
     description = "Bound the Aspen runner's Go build cache";
