@@ -31,6 +31,9 @@ let
       RestrictNamespaces = false;
       NoNewPrivileges = false;
       RestrictSUIDSGID = false;
+      ProtectKernelTunables = false;
+      ProtectKernelLogs = false;
+      ProtectProc = "default";
       CapabilityBoundingSet = lib.mkForce [ "~" ];
       SystemCallFilter = lib.mkForce [ ];
       Restart = lib.mkForce "on-failure";
