@@ -33,6 +33,7 @@ let
       RestrictSUIDSGID = false;
       ProtectKernelTunables = false;
       ProtectKernelLogs = false;
+      ProtectHostname = false;
       ProtectProc = "default";
       CapabilityBoundingSet = lib.mkForce [ "~" ];
       SystemCallFilter = lib.mkForce [ ];
