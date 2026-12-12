@@ -54,9 +54,9 @@ let
     src = pkgs.fetchFromGitHub {
       owner = "GeyserMC";
       repo = "Geyser";
-      rev = "1955f5151e2af01a7b51db1679e4324345690e70";
+      rev = "52e8a8ae5e476e8bd41b16c7b961c8e005c774ea";
       fetchSubmodules = true;
-      hash = "sha256-Ow8OVaE+YuO+HReH8JOR8g6SElvusv0Qi6e3sSWhSEM=";
+      hash = "sha256-lljrgPTRTNRiKKsV39zv230KOnqP6w7TQ7gsQHx8wzA=";
     };
     patches = [ ./geyser-splitscreen.patch ];
   };

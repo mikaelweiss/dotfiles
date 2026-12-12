@@ -1,5 +1,5 @@
 diff --git a/core/src/main/java/org/geysermc/geyser/network/bedrock/CodecProcessor.java b/core/src/main/java/org/geysermc/geyser/network/bedrock/CodecProcessor.java
-index 3a86ff5..e4d8f92 100644
+index 3a86ff5f8..e4d8f9287 100644
 --- a/core/src/main/java/org/geysermc/geyser/network/bedrock/CodecProcessor.java
 +++ b/core/src/main/java/org/geysermc/geyser/network/bedrock/CodecProcessor.java
 @@ -85,7 +85,6 @@ import org.cloudburstmc.protocol.bedrock.packet.SetEntityMotionPacket;
@@ -32,7 +32,7 @@ index 3a86ff5..e4d8f92 100644
              .updateSerializer(GameTestRequestPacket.class, ILLEGAL_SERIALIZER)
              // Illegal bidirectional packets
 diff --git a/core/src/main/java/org/geysermc/geyser/network/bedrock/GeyserBedrockPeer.java b/core/src/main/java/org/geysermc/geyser/network/bedrock/GeyserBedrockPeer.java
-index c3a425b..f1ffd7c 100644
+index c3a425b6b..f1ffd7c92 100644
 --- a/core/src/main/java/org/geysermc/geyser/network/bedrock/GeyserBedrockPeer.java
 +++ b/core/src/main/java/org/geysermc/geyser/network/bedrock/GeyserBedrockPeer.java
 @@ -27,6 +27,7 @@ package org.geysermc.geyser.network.bedrock;
@@ -88,7 +88,7 @@ index c3a425b..f1ffd7c 100644
          SocketAddress proxied = this.proxiedAddress;
          return proxied == null ? this.getSocketAddress() : proxied;
 diff --git a/core/src/main/java/org/geysermc/geyser/network/bedrock/LoginPacketHandler.java b/core/src/main/java/org/geysermc/geyser/network/bedrock/LoginPacketHandler.java
-index a53062c..5e7b688 100644
+index a53062c72..5e7b68864 100644
 --- a/core/src/main/java/org/geysermc/geyser/network/bedrock/LoginPacketHandler.java
 +++ b/core/src/main/java/org/geysermc/geyser/network/bedrock/LoginPacketHandler.java
 @@ -41,6 +41,7 @@ import org.cloudburstmc.protocol.bedrock.packet.LoginPacket;
@@ -165,7 +165,7 @@ index a53062c..5e7b688 100644
           * Accepts the handshake only once it is read through the decryptor.
           */
 diff --git a/core/src/main/java/org/geysermc/geyser/network/bedrock/UpstreamPacketHandler.java b/core/src/main/java/org/geysermc/geyser/network/bedrock/UpstreamPacketHandler.java
-index 74c74ad..64fa4f0 100644
+index 74c74adb4..64fa4f065 100644
 --- a/core/src/main/java/org/geysermc/geyser/network/bedrock/UpstreamPacketHandler.java
 +++ b/core/src/main/java/org/geysermc/geyser/network/bedrock/UpstreamPacketHandler.java
 @@ -29,6 +29,7 @@ import io.netty.buffer.Unpooled;
@@ -253,10 +253,10 @@ index 74c74ad..64fa4f0 100644
              case SEND_PACKS -> {
                  // Bedrock clients can send empty "send_packs" responses, in which case we shouldn't send anything back
 diff --git a/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java b/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java
-index fb8eaae..fc17705 100644
+index 6f9dd73eb..0551ec094 100644
 --- a/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java
 +++ b/core/src/main/java/org/geysermc/geyser/session/GeyserSession.java
-@@ -124,6 +124,7 @@ import org.geysermc.geyser.api.entity.EntityData;
+@@ -123,6 +123,7 @@ import org.geysermc.geyser.api.entity.EntityData;
  import org.geysermc.geyser.api.entity.type.player.GeyserPlayerEntity;
  import org.geysermc.geyser.api.event.bedrock.SessionDisconnectEvent;
  import org.geysermc.geyser.api.event.bedrock.SessionLoginEvent;
@@ -273,7 +273,7 @@ index fb8eaae..fc17705 100644
      /**
       * The loop where all packets and ticking is processed to prevent concurrency issues.
       * If this is manually called, ensure that any exceptions are properly handled.
-@@ -1279,9 +1282,23 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
+@@ -1284,9 +1287,23 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
                  geyser.getLogger().info(GeyserLocale.getLocaleStringLog("geyser.network.disconnect", address, MessageTranslator.convertMessage(reason)));
              }
  
@@ -299,7 +299,7 @@ index fb8eaae..fc17705 100644
              }
  
              // Remove from session manager
-@@ -1386,6 +1403,14 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
+@@ -1391,6 +1408,14 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
       * Called every Minecraft tick.
       */
      protected void tick() {
@@ -314,7 +314,7 @@ index fb8eaae..fc17705 100644
          try {
              inventoryClicksLeft = ClickPlan.MAX_CLICKS_PER_TICK;
              pistonCache.tick();
-@@ -1465,7 +1490,7 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
+@@ -1470,7 +1495,7 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
              this.dialogManager.tick();
              this.waypointCache.tick();
  
@@ -323,20 +323,17 @@ index fb8eaae..fc17705 100644
              queuedImmediatelyPackets.clear();
  
              CooldownUtils.tickCooldown(this);
-@@ -1765,7 +1790,11 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
+@@ -1563,7 +1588,8 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
  
-     @Override
-     public String locale() {
--        return clientData != null ? clientData.getLanguageCode() : GeyserLocale.getDefaultLocale();
-+        if (clientData == null) {
-+            return GeyserLocale.getDefaultLocale();
-+        }
-+        String languageCode = clientData.getLanguageCode();
-+        return languageCode != null ? languageCode : GeyserLocale.getDefaultLocale();
+     public void setClientData(BedrockClientData data) {
+         this.clientData = data;
+-        this.locale = data.getLanguageCode();
++        String languageCode = data.getLanguageCode();
++        this.locale = languageCode != null ? languageCode : GeyserLocale.getDefaultLocale();
+         this.inputCache.setInputMode(org.cloudburstmc.protocol.bedrock.data.InputMode.values()[data.getCurrentInputMode().ordinal()]);
      }
  
-     @Override
-@@ -2648,6 +2677,19 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
+@@ -2656,6 +2682,19 @@ public class GeyserSession implements GeyserConnection, GeyserCommandSource, Jav
          return false; //todo
      }
  
@@ -357,7 +354,7 @@ index fb8eaae..fc17705 100644
      @Override
      public boolean transfer(@NonNull String address, @IntRange(from = 0, to = 65535) int port) {
 diff --git a/core/src/main/java/org/geysermc/geyser/session/GeyserSessionAdapter.java b/core/src/main/java/org/geysermc/geyser/session/GeyserSessionAdapter.java
-index 8331e71..55ef075 100644
+index 8331e7103..55ef07569 100644
 --- a/core/src/main/java/org/geysermc/geyser/session/GeyserSessionAdapter.java
 +++ b/core/src/main/java/org/geysermc/geyser/session/GeyserSessionAdapter.java
 @@ -93,7 +93,7 @@ public class GeyserSessionAdapter extends SessionAdapter {
@@ -379,7 +376,7 @@ index 8331e71..55ef075 100644
          // Let the user know there locale may take some time to download
          // as it has to be extracted from a JAR
 diff --git a/core/src/main/java/org/geysermc/geyser/session/UpstreamSession.java b/core/src/main/java/org/geysermc/geyser/session/UpstreamSession.java
-index 09ada8f..85b1eaa 100644
+index 09ada8f5d..85b1eaaba 100644
 --- a/core/src/main/java/org/geysermc/geyser/session/UpstreamSession.java
 +++ b/core/src/main/java/org/geysermc/geyser/session/UpstreamSession.java
 @@ -57,10 +57,53 @@ public class UpstreamSession {
@@ -437,7 +434,7 @@ index 09ada8f..85b1eaa 100644
       * Queue a packet that must be delayed until after login.
       */
 diff --git a/core/src/main/java/org/geysermc/geyser/session/auth/BedrockClientData.java b/core/src/main/java/org/geysermc/geyser/session/auth/BedrockClientData.java
-index 57aa40d..e7ab2e4 100644
+index 57aa40d53..e7ab2e40c 100644
 --- a/core/src/main/java/org/geysermc/geyser/session/auth/BedrockClientData.java
 +++ b/core/src/main/java/org/geysermc/geyser/session/auth/BedrockClientData.java
 @@ -59,12 +59,15 @@ public final class BedrockClientData {
@@ -457,7 +454,7 @@ index 57aa40d..e7ab2e4 100644
  
      @SerializedName(value = "SkinId")
 diff --git a/core/src/main/java/org/geysermc/geyser/session/cache/EntityCache.java b/core/src/main/java/org/geysermc/geyser/session/cache/EntityCache.java
-index ffe7d81..3eca531 100644
+index ffe7d81ec..3eca5313a 100644
 --- a/core/src/main/java/org/geysermc/geyser/session/cache/EntityCache.java
 +++ b/core/src/main/java/org/geysermc/geyser/session/cache/EntityCache.java
 @@ -85,11 +85,57 @@ public class EntityCache {
@@ -520,7 +517,7 @@ index ffe7d81..3eca531 100644
  
      public long nextEntityId() {
 diff --git a/core/src/main/java/org/geysermc/geyser/util/LoginEncryptionUtils.java b/core/src/main/java/org/geysermc/geyser/util/LoginEncryptionUtils.java
-index a2ff71e..6edbd60 100644
+index a2ff71ee6..6edbd601f 100644
 --- a/core/src/main/java/org/geysermc/geyser/util/LoginEncryptionUtils.java
 +++ b/core/src/main/java/org/geysermc/geyser/util/LoginEncryptionUtils.java
 @@ -26,12 +26,16 @@
@@ -832,7 +829,7 @@ index a2ff71e..6edbd60 100644
          try {
              GeyserImpl geyser = session.getGeyser();
 diff --git a/core/src/test/java/org/geysermc/geyser/network/bedrock/LoginPacketHandlerTest.java b/core/src/test/java/org/geysermc/geyser/network/bedrock/LoginPacketHandlerTest.java
-index 2c76abe..613fa56 100644
+index 2c76abe0a..613fa56f5 100644
 --- a/core/src/test/java/org/geysermc/geyser/network/bedrock/LoginPacketHandlerTest.java
 +++ b/core/src/test/java/org/geysermc/geyser/network/bedrock/LoginPacketHandlerTest.java
 @@ -37,6 +37,7 @@ import org.cloudburstmc.protocol.bedrock.packet.CommandRequestPacket;
@@ -904,7 +901,7 @@ index 2c76abe..613fa56 100644
              doAnswer(call -> {
 diff --git a/core/src/test/java/org/geysermc/geyser/session/UpstreamSessionTest.java b/core/src/test/java/org/geysermc/geyser/session/UpstreamSessionTest.java
 new file mode 100644
-index 0000000..63de48f
+index 000000000..63de48f94
 --- /dev/null
 +++ b/core/src/test/java/org/geysermc/geyser/session/UpstreamSessionTest.java
 @@ -0,0 +1,74 @@
@@ -984,7 +981,7 @@ index 0000000..63de48f
 +}
 diff --git a/core/src/test/java/org/geysermc/geyser/util/SplitScreenIdentityTest.java b/core/src/test/java/org/geysermc/geyser/util/SplitScreenIdentityTest.java
 new file mode 100644
-index 0000000..3b5b6dc
+index 000000000..3b5b6dc40
 --- /dev/null
 +++ b/core/src/test/java/org/geysermc/geyser/util/SplitScreenIdentityTest.java
 @@ -0,0 +1,58 @@
