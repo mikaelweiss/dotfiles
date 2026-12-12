@@ -38,8 +38,8 @@ let
   # Lists the Shire as a joinable world on a broadcaster Xbox account, so
   # console players, who cannot add servers, join it from their Friends tab.
   xboxBroadcast = pkgs.fetchurl {
-    url = "https://github.com/MCXboxBroadcast/Broadcaster/releases/download/162/MCXboxBroadcastExtension.jar";
-    hash = "sha256-cSN9YR3oGlVj7l7MSttROeDe6EHmTdDlsbOi8p/Tavg=";
+    url = "https://github.com/MCXboxBroadcast/Broadcaster/releases/download/167/MCXboxBroadcastExtension.jar";
+    hash = "sha256-zAlIU0lUhOAOXU+INt/AeRk9hWksTKXtEcF37GQY6ls=";
   };
 
   # Falling trees only for players tagged with /tag <player> add fallingtree.

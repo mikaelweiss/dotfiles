@@ -51,6 +51,7 @@ Update when Bedrock or the Shire's Minecraft `version` changes. Switches update 
 2. Resolve any conflicts, then run `./gradlew :core:test`.
 3. Save the patch: `git add -A && git diff --cached > ~/code/dotfiles/nix/nixos/modules/geyser-splitscreen.patch`
 4. In `minecraft.nix`, set `rev` to `git rev-parse HEAD` and `hash` to `lib.fakeHash`. The first rebuild fails and prints the right hash after `got:`. Paste it in.
+   Also bump `xboxBroadcast` to the latest [MCXboxBroadcast release](https://github.com/MCXboxBroadcast/Broadcaster/releases) that supports the new Bedrock version. It advertises the version it was built for, not Geyser's, so an old one makes Friends-tab players see "the host is playing an older version".
 5. Commit, push, and `git pull` on sparrow.
 6. Build the jar while people still play, so the restart takes a minute instead of five. Run it under its own unit name: units in `/etc` outrank `/run`, so a copy named `geyser-splitscreen` would run the old unit.
    ```bash
