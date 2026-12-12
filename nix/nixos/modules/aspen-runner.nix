@@ -35,6 +35,7 @@ let
       ProtectKernelLogs = false;
       ProtectHostname = false;
       ProtectProc = "default";
+      UMask = "0022";
       CapabilityBoundingSet = lib.mkForce [ "~" ];
       SystemCallFilter = lib.mkForce [ ];
       Restart = lib.mkForce "on-failure";
