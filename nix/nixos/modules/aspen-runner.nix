@@ -23,10 +23,16 @@ let
     extraLabels = [ "aspen-linux" ];
     replace = true;
     workDir = "${home}/${name}";
-    extraPackages = with pkgs; [ docker awscli2 jq openssl ];
+    extraPackages = with pkgs; [ docker awscli2 jq openssl util-linux e2fsprogs curl ];
     # Docker's socket belongs to the docker group, which PrivateUsers hides.
+    # rootfs.sh needs user/mount namespaces and setuid newuidmap/newgidmap.
     serviceOverrides = {
       PrivateUsers = false;
+      RestrictNamespaces = false;
+      NoNewPrivileges = false;
+      RestrictSUIDSGID = false;
+      CapabilityBoundingSet = lib.mkForce [ "~" ];
+      SystemCallFilter = lib.mkForce [ ];
       Restart = lib.mkForce "on-failure";
       RestartSec = "10s";
     };
@@ -42,6 +48,8 @@ in
     isSystemUser = true;
     group = user;
     extraGroups = [ "docker" ];
+    subUidRanges = [ { startUid = 200000; count = 65536; } ];
+    subGidRanges = [ { startGid = 200000; count = 65536; } ];
     inherit home;
     createHome = true;
   };
