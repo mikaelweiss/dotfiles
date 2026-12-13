@@ -167,7 +167,7 @@ in
         TYPE = "FABRIC";
         MEMORY = "2G";
         VERSION = version;
-        MODRINTH_PROJECTS = "fabric-api,fallingtree,journeymap,appleskin,x-to-xray,lithium,krypton,simple-voice-chat";
+        MODRINTH_PROJECTS = "fabric-api,fallingtree,journeymap,appleskin,x-to-xray,lithium,krypton,simple-voice-chat,servux";
         MODRINTH_ALLOWED_VERSION_TYPE = "beta";
         REMOVE_OLD_MODS = "FALSE";
       };
@@ -187,7 +187,7 @@ in
         TYPE = "FABRIC";
         MEMORY = "2G";
         VERSION = version;
-        MODRINTH_PROJECTS = "geyser,floodgate,fabric-api,fallingtree,journeymap,appleskin,x-to-xray,lithium,krypton,simple-voice-chat";
+        MODRINTH_PROJECTS = "geyser,floodgate,fabric-api,fallingtree,journeymap,appleskin,x-to-xray,lithium,krypton,simple-voice-chat,servux";
         MODRINTH_ALLOWED_VERSION_TYPE = "beta";
         ENFORCE_SECURE_PROFILE = "false";
         MOTD = "Rexburg Friends";
@@ -234,7 +234,7 @@ in
         MEMORY = "4G";
         VERSION = version;
         # Pinned to the build no-villager-pickup patches. docs/the-shire
-        MODRINTH_PROJECTS = "floodgate,fabric-api,fallingtree,journeymap,appleskin,x-to-xray,lithium,krypton,simple-voice-chat,jamlib,rightclickharvest,villager-ordinance:eWepVj2r,ferrite-core,chunky,spark";
+        MODRINTH_PROJECTS = "floodgate,fabric-api,fallingtree,journeymap,appleskin,x-to-xray,lithium,krypton,simple-voice-chat,jamlib,rightclickharvest,villager-ordinance:eWepVj2r,ferrite-core,chunky,spark,servux";
         MODRINTH_ALLOWED_VERSION_TYPE = "beta";
         ENFORCE_SECURE_PROFILE = "false";
         MOTD = "The Shire";
