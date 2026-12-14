@@ -38,6 +38,8 @@ let
     SystemCallFilter = [ "@system-service" ];
     SystemCallErrorNumber = "EPERM";
     UMask = "0077";
+    # One site exhausting memory restarts only that site instead of starving the box.
+    MemoryMax = "1G";
   };
 
   mkService = name: attrs: lib.recursiveUpdate {
@@ -393,6 +395,7 @@ in
       serviceConfig = {
         EnvironmentFile = "/etc/corpus/env";
         ExecStart = "/opt/corpus/web/_build/prod/rel/corpus/bin/corpus start";
+        MemoryMax = "2G";
       };
     };
 
