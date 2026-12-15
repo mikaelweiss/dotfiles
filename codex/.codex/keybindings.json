@@ -1,6 +1,46 @@
 [
   {
-    "command": "hotkeyWindow",
-    "key": "Ctrl+Space"
+    "command": "nextTab",
+    "key": "Command+Shift+]",
+    "version": 1
+  },
+  {
+    "command": "nextTab",
+    "key": "Ctrl+Tab",
+    "version": 1
+  },
+  {
+    "command": "nextThread",
+    "key": "Command+Alt+]"
+  },
+  {
+    "command": "nextThread",
+    "key": "Command+Alt+Right"
+  },
+  {
+    "command": "nextThread",
+    "key": "Ctrl+J"
+  },
+  {
+    "command": "previousTab",
+    "key": "Command+Shift+[",
+    "version": 1
+  },
+  {
+    "command": "previousTab",
+    "key": "Ctrl+Shift+Tab",
+    "version": 1
+  },
+  {
+    "command": "previousThread",
+    "key": "Command+Alt+["
+  },
+  {
+    "command": "previousThread",
+    "key": "Command+Alt+Left"
+  },
+  {
+    "command": "previousThread",
+    "key": "Ctrl+K"
   }
 ]
