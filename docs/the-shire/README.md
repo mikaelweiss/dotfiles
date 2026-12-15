@@ -90,11 +90,11 @@ Floodgate player who is logged in as .fussypenny388_P 00000000-0000-0000-1b29-d4
 
 Mikael's own mod, built from `~/code/minecraft-mods/requisition` and not published anywhere. The jar is copied into `mods/` by hand. Nix does not manage it and the Modrinth sync ignores it, so it survives restarts and rebuilds.
 
-It must match the Shire's Minecraft `version` in `minecraft.nix`. To update it, build on the Mac, then install on sparrow while nobody is online:
+It builds one jar per Minecraft version. Install the one matching the Shire's `version` in `minecraft.nix`. To update it, build on the Mac, then install on sparrow while nobody is online:
 
 ```bash
 cd ~/code/minecraft-mods/requisition && ./gradlew build
-scp build/libs/requisition-<new>.jar sparrow:/tmp/
+scp versions/<version>/build/libs/requisition-<new>.jar sparrow:/tmp/
 ssh sparrow
 sudo install -m 0644 -o minecraft -g minecraft /tmp/requisition-<new>.jar /var/lib/minecraft/the-shire/data/mods/
 sudo rm /var/lib/minecraft/the-shire/data/mods/requisition-<old>.jar
