@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Starts a throwaway copy of the Shire's mod set and joins it with an unmodded Java client and a Bedrock client.
+# Starts a throwaway copy of the Shire's mod set and joins it with unmodded Java clients, on the server's version
+# and on the newest Minecraft release, and with a Bedrock client.
 # Usage on sparrow: sudo ./run.sh [jar...]
 # The jars replace the Shire's hand-installed ones (Geyser, Requisition, No Villager Pickup), to test new builds.
 set -euo pipefail
@@ -61,6 +62,23 @@ podman exec "$name" sh -c 'cd /tmp && java -cp "/data/versions/'"$version"'/serv
 podman cp "$name:/tmp/reports/reports/packets.json" "$work/client/packets.json"
 protocol=$(podman exec "$name" unzip -p "/data/versions/$version/server-$version.jar" version.json | grep -o '"protocol_version": [0-9]*' | grep -o '[0-9]*$')
 
+# A client on the newest release joins through ViaFabric. Its packet IDs come from that release's vanilla server jar.
+read -r latest latest_url < <(python3 -I -c '
+import json, urllib.request
+get = lambda url: json.load(urllib.request.urlopen(url))
+manifest = get("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json")
+release = manifest["latest"]["release"]
+entry = next(v for v in manifest["versions"] if v["id"] == release)
+print(release, get(entry["url"])["downloads"]["server"]["url"])')
+if [ "$latest" != "$version" ]; then
+  mkdir -p "$work/data/latest"
+  curl -sfL -o "$work/data/latest/server.jar" "$latest_url"
+  chown -R 1000:1000 "$work/data/latest"
+  podman exec "$name" sh -c 'cd /data/latest && java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --reports --output /tmp/latest-reports >/dev/null 2>&1'
+  podman cp "$name:/tmp/latest-reports/reports/packets.json" "$work/client/latest-packets.json"
+  latest_protocol=$(unzip -p "$work/data/latest/server.jar" version.json | grep -o '"protocol_version": [0-9]*' | grep -o '[0-9]*$')
+fi
+
 node=$(nix build --no-link --print-out-paths nixpkgs#nodejs_24)/bin/node
 cp "$here/bedrock_probe.js" "$work/client/"
 (cd "$work/client" && echo '{}' > package.json \
@@ -69,8 +87,12 @@ cp "$here/bedrock_probe.js" "$work/client/"
 
 pid=$(podman inspect -f '{{.State.Pid}}' "$name")
 failed=0
-echo "Unmodded Java:"
+echo "Unmodded Java $version:"
 nsenter -t "$pid" -n python3 -I "$here/java_probe.py" 127.0.0.1 25565 JoinTestJava "$work/client/packets.json" "$protocol" || failed=1
+if [ "$latest" != "$version" ]; then
+  echo "Unmodded Java $latest:"
+  nsenter -t "$pid" -n python3 -I "$here/java_probe.py" 127.0.0.1 25565 JoinTestLatest "$work/client/latest-packets.json" "$latest_protocol" || failed=1
+fi
 echo "Bedrock:"
 (cd "$work/client" && nsenter -t "$pid" -n "$node" bedrock_probe.js 127.0.0.1 19132 JoinTestBedrock) | grep RESULT || failed=1
 exit $failed

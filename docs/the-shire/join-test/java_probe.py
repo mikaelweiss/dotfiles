@@ -3,6 +3,7 @@ import json, socket, struct, sys, time, uuid, zlib
 host, port, name, protocol = sys.argv[1], int(sys.argv[2]), sys.argv[3], int(sys.argv[5])
 ids = json.load(open(sys.argv[4]))
 def pid(phase, side, key): return ids[phase][side]["minecraft:" + key]["protocol_id"]
+def has(phase, side, key): return "minecraft:" + key in ids[phase][side]
 
 def varint(n):
     out = b""
@@ -14,7 +15,7 @@ def varint(n):
 def string(s): b = s.encode(); return varint(len(b)) + b
 
 sock = socket.create_connection((host, port), timeout=10)
-buf = b""; threshold = -1
+buf = b""; inbound = outbound = pending = -1
 def recv_exact(n):
     global buf
     while len(buf) < n:
@@ -34,12 +35,12 @@ def read_varint(data, i):
         if not b & 0x80: return n, i
 def send(packet_id, payload=b""):
     body = varint(packet_id) + payload
-    if threshold >= 0:
-        body = varint(0) + body if len(body) < threshold else varint(len(body)) + zlib.compress(body)
+    if outbound >= 0:
+        body = varint(0) + body if len(body) < outbound else varint(len(body)) + zlib.compress(body)
     sock.sendall(varint(len(body)) + body)
 def read_packet():
     data = recv_exact(read_varint_stream())
-    if threshold >= 0:
+    if inbound >= 0:
         size, i = read_varint(data, 0)
         data = zlib.decompress(data[i:]) if size else data[i:]
     packet_id, i = read_varint(data, 0)
@@ -47,7 +48,7 @@ def read_packet():
 def text(raw): return "".join(c if 32 <= ord(c) < 127 else " " for c in raw.decode("utf-8", "replace")).strip()
 
 send(0, varint(protocol) + string(host) + struct.pack(">H", port) + varint(2))
-send(0, string(name) + uuid.uuid3(uuid.NAMESPACE_DNS, "OfflinePlayer:" + name).bytes)
+send(pid("login", "serverbound", "hello"), string(name) + uuid.uuid3(uuid.NAMESPACE_DNS, "OfflinePlayer:" + name).bytes)
 state = "login"; deadline = None
 while True:
     try:
@@ -56,13 +57,25 @@ while True:
         print(f"RESULT {'PASS' if state == 'play' else 'FAIL'}: {e} in {state}"); sys.exit(0 if state == "play" else 1)
     if state == "login":
         if p == pid("login", "clientbound", "login_disconnect"): print("RESULT FAIL: kicked at login:", text(d)); sys.exit(1)
-        elif p == pid("login", "clientbound", "login_compression"): threshold, _ = read_varint(d, 0)
+        # 26.3 compresses from login_compression on. 26.4 announces the threshold in setup_compression
+        # and turns compression on with a flag in apply_options or login_finished, inbound before the reply.
+        elif has("login", "clientbound", "login_compression") and p == pid("login", "clientbound", "login_compression"):
+            inbound, _ = read_varint(d, 0); outbound = inbound
+        elif has("login", "clientbound", "setup_compression") and p == pid("login", "clientbound", "setup_compression"):
+            pending, _ = read_varint(d, 0)
+        elif has("login", "clientbound", "apply_options") and p == pid("login", "clientbound", "apply_options"):
+            if d[0] & 2: inbound = pending
+            send(pid("login", "serverbound", "options_applied"))
+            if d[0] & 2: outbound = pending
         elif p == pid("login", "clientbound", "custom_query"):
             tid, _ = read_varint(d, 0); send(pid("login", "serverbound", "custom_query_answer"), varint(tid) + b"\x00")
         elif p == pid("login", "clientbound", "cookie_request"):
             send(pid("login", "serverbound", "cookie_response"), d + b"\x00")
         elif p == pid("login", "clientbound", "login_finished"):
+            compress = has("login", "clientbound", "setup_compression") and d[-1] & 2
+            if compress: inbound = pending
             send(pid("login", "serverbound", "login_acknowledged")); state = "configuration"
+            if compress: outbound = pending
             send(pid("configuration", "serverbound", "custom_payload"), string("minecraft:brand") + string("vanilla"))
     elif state == "configuration":
         if p == pid("configuration", "clientbound", "disconnect"): print("RESULT FAIL: kicked in configuration:", text(d)); sys.exit(1)

@@ -10,7 +10,7 @@ A mod that adds items, blocks, or other game content locks out Bedrock players a
 sudo ~/code/dotfiles/docs/the-shire/join-test/run.sh
 ```
 
-It starts a throwaway server with the Shire's mod list from `minecraft.nix` and joins it with an unmodded Java client and a Bedrock client. To test a hand-built jar, pass every hand-installed jar as arguments: the Geyser and Requisition jars from `mods/`, and the new build.
+It starts a throwaway server with the Shire's mod list from `minecraft.nix` and joins it with unmodded Java clients, on the Shire's version and on the newest Minecraft release, and with a Bedrock client. To test a hand-built jar, pass every hand-installed jar as arguments: the Geyser and Requisition jars from `mods/`, and the new build.
 
 ## Restarting the Shire
 
@@ -85,6 +85,19 @@ Floodgate player who is logged in as .fussypenny388_P 00000000-0000-0000-1b29-d4
 ```
 
 `/fwhitelist add` cannot find a guest, since it looks the name up on Xbox. Add the UUID and name to `/var/lib/minecraft/the-shire/data/whitelist.json`, then run `sudo podman exec the-shire rcon-cli whitelist reload`. No restart is needed.
+
+## Newer Java clients
+
+ViaFabric on the Fabric servers and ViaVersion on skyblock let Java clients newer than the servers' `version` join. Older clients still cannot. Both are pinned by version ID in `MODRINTH_PROJECTS`: ViaFabric only publishes alpha builds, and skyblock's `beta` setting would take ViaVersion snapshots.
+
+When a new Minecraft release comes out, find a build that supports it:
+
+```bash
+curl -s 'https://api.modrinth.com/v2/project/viafabric/version?game_versions=["<server version>"]'
+curl -s 'https://api.modrinth.com/v2/project/viaversion/version?loaders=["paper"]&game_versions=["<new release>"]'
+```
+
+Set the new IDs, commit, `git pull` on sparrow, and run the join test. Its newest-release client shows whether the build translates that release. Then `nix-rebuild` while nobody is online.
 
 ## Requisition
 
