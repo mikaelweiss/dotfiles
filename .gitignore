@@ -83,7 +83,11 @@ codex/.codex/cache/
 codex/.codex/plugins/
 codex/.codex/.tmp/
 codex/.codex/tmp/
-codex/.codex/.sqlite-maintenance.lock
+codex/.codex/*.lock
+codex/.codex/node_repl/
+codex/.codex/slash_command_usage.json
+codex/.codex/tui-thread-reference-capabilities/
+codex/.codex/visualizations/
 
 # Herdr runtime/state (keep config.toml)
 terminal/.config/herdr/*
@@ -230,6 +234,9 @@ agents/.agents/skills/.trash/
 claude/.claude/briefs/
 agents/.agents/skills/brief/node_modules/
 
+# JGit filesystem timing cache
+terminal/.config/jgit/
+
 # gcloud credentials, logs, and state
 terminal/.config/gcloud/
 
@@ -237,10 +244,7 @@ terminal/.config/gcloud/
 terminal/.config/qBittorrent/
 
 # strive
-terminal/.config/strive/credentials.lock
-
-# Codex token refresh lock
-codex/.codex/auth.json.lock
+terminal/.config/strive/
 
 # Atlassian CLI auth and state
 terminal/.config/acli/
