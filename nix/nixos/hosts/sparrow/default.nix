@@ -5,6 +5,7 @@
     ./hardware.nix
     ./disko.nix
     ../../modules/sites.nix
+    ../../modules/dev-dash.nix
     ../../modules/aspen-figcraft.nix
     ../../modules/cloudflared.nix
     ../../modules/minecraft.nix
