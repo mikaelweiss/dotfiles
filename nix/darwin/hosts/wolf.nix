@@ -4,32 +4,6 @@ let
   rotatePython = pkgs.python3.withPackages (ps: [ ps.fastapi ps.httpx ps.uvicorn ]);
   rotateDir = "/Users/mikaelweiss/.local/share/claude-rotate";
   goCacheTrim = import ../../go-cache-trim.nix pkgs;
-  # oMLX reads idle model unloading from settings.json only (no CLI flag or env var).
-  omlxStart = pkgs.writeShellApplication {
-    name = "omlx-start";
-    runtimeInputs = [ pkgs.coreutils pkgs.jq ];
-    text = ''
-      settings="/Users/mikaelweiss/.omlx/settings.json"
-      mkdir -p "$(dirname "$settings")"
-      tmp="$(mktemp "$settings.XXXXXX")"
-      trap 'rm -f "$tmp"' EXIT
-      chmod 600 "$tmp"
-      if [ -f "$settings" ]; then
-        jq '.idle_timeout.idle_timeout_seconds = 900' "$settings" > "$tmp"
-      else
-        jq -n '{ idle_timeout: { idle_timeout_seconds: 900 } }' > "$tmp"
-      fi
-      mv "$tmp" "$settings"
-      trap - EXIT
-      exec /Users/mikaelweiss/.local/share/omlx/venv/bin/omlx serve \
-        --model-dir /Users/mikaelweiss/.local/share/omlx/models \
-        --host 127.0.0.1 \
-        --port 11435 \
-        --paged-ssd-cache-dir /Users/mikaelweiss/.local/share/omlx/kv-cache \
-        --paged-ssd-cache-max-size 20GB \
-        --memory-guard off
-    '';
-  };
 in
 {
   networking.hostName = "wolf";
@@ -137,21 +111,6 @@ in
   launchd.user.agents.docker-desktop.serviceConfig = {
     ProgramArguments = [ "/usr/bin/open" "-g" "-a" "Docker" ];
     RunAtLoad = true;
-  };
-
-  # Localhost only so tailscale serve exposes it to the tailnet over HTTPS without
-  # firewall issues. User agent so Metal GPU access stays in the login session.
-  launchd.user.agents.omlx.serviceConfig = {
-    ProgramArguments = [
-      "/bin/sh"
-      "-c"
-      "/bin/wait4path /nix/store && exec ${omlxStart}/bin/omlx-start"
-    ];
-    RunAtLoad = true;
-    KeepAlive = true;
-    ThrottleInterval = 15;
-    StandardOutPath = "/tmp/omlx.log";
-    StandardErrorPath = "/tmp/omlx.log";
   };
 
   homebrew.brews = [
