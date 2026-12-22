@@ -6,6 +6,14 @@
 {
   environment.systemPackages = [ pkgs.mutagen ];
 
+  # Tailscale 1.106 stopped answering the bare name on macOS, so mutagen's ssh
+  # needs the full one. HostKeyAlias keeps the existing known_hosts entry valid.
+  programs.ssh.extraConfig = ''
+    Host elm
+      HostName elm.tail243cc9.ts.net
+      HostKeyAlias elm
+  '';
+
   launchd.daemons.mutagen = {
     serviceConfig = {
       UserName = "mikaelweiss";
