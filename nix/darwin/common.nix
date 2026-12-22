@@ -58,6 +58,14 @@ in
     KbdInteractiveAuthentication no
   '';
 
+  # Tailscale 1.106 stopped answering bare machine names (wolf, elm) on macOS,
+  # so macOS has to append the tailnet's domain itself.
+  system.activationScripts.postActivation.text = ''
+    networksetup -listallnetworkservices | tail -n +2 | sed 's/^\*//' | while read -r service; do
+      networksetup -setsearchdomains "$service" tail243cc9.ts.net </dev/null
+    done
+  '';
+
   # Passwordless Sudo
   security.sudo.extraConfig = ''
     mikaelweiss ALL=(ALL) NOPASSWD: ALL

@@ -247,7 +247,7 @@ mkdir -p $HOME/.local/state/claude-rotate
 (umask 077 && print -r -- "export ANTHROPIC_BASE_URL=http://127.0.0.1:8484
 export CLAUDE_CODE_OAUTH_TOKEN=$(device_key $host)" > $HOME/.local/state/claude-rotate/env)
 note "From the Air, write ~/.local/state/claude-rotate/env on ${(j:, :)${claude_machines:#$host}} with
-ANTHROPIC_BASE_URL=http://wolf:8484 and that machine's key from $rotate/config.json."
+ANTHROPIC_BASE_URL=http://wolf.tail243cc9.ts.net:8484 and that machine's key from $rotate/config.json."
 
 step "GitHub Actions runners"
 mkdir -p $runners
