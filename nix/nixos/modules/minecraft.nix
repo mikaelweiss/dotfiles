@@ -181,7 +181,7 @@ in
     private = lib.mkEnableOption "the tailnet-only minecraft-server";
     public = lib.mkEnableOption "the port-forwarded rexburg-friends and skyblock servers";
     shire = lib.mkEnableOption "the port-forwarded the-shire server";
-    hungerGames = lib.mkEnableOption "the port-forwarded hunger-games server, which shares the Shire's whitelist";
+    hungerGames = lib.mkEnableOption "the port-forwarded hunger-games server, which also lets in everyone on the Shire's whitelist";
     alwaysOn = lib.mkOption {
       type = lib.types.listOf (lib.types.enum [ "minecraft-server" "rexburg-friends" "skyblock" "the-shire" "hunger-games" ]);
       default = [ ];
@@ -464,8 +464,11 @@ in
       install -m 0644 -o minecraft -g minecraft ${geyserPaperJar} "$data/plugins/Geyser-Spigot.jar"
       install -m 0644 -o minecraft -g minecraft ${floodgatePaper} "$data/plugins/floodgate-spigot.jar"
       install -m 0644 -o minecraft -g minecraft ${xboxBroadcast} "$data/plugins/Geyser-Spigot/extensions/MCXboxBroadcastExtension.jar"
-      # Whoever may join the Shire may join the Games.
-      install -m 0644 -o minecraft -g minecraft ${dataRoot}/the-shire/data/whitelist.json "$data/whitelist.json"
+      # Whoever may join the Shire may join the Games, as well as anyone added to the Games alone.
+      shire=${dataRoot}/the-shire/data/whitelist.json
+      [ -s "$data/whitelist.json" ] || install -m 0644 -o minecraft -g minecraft "$shire" "$data/whitelist.json"
+      merged=$(${pkgs.jq}/bin/jq -s 'add | unique_by(.uuid)' "$shire" "$data/whitelist.json")
+      printf '%s\n' "$merged" > "$data/whitelist.json"
     '';
   })
   ];

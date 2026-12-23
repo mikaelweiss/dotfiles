@@ -12,7 +12,7 @@ Players outside the house need these forwarded to sparrow on the router.
 
 ## Whitelist
 
-Every start copies the Shire's whitelist over this server's. To pick up someone added to the Shire since:
+Players added here stay, and can join only this server. Every start also adds anyone on the Shire's whitelist who is missing, so removing a Shire player here only lasts until the next start, and removing someone from the Shire does not remove them here. To pick up someone added to the Shire since:
 
 ```bash
 ssh sparrow 'sudo systemctl restart podman-hunger-games'
