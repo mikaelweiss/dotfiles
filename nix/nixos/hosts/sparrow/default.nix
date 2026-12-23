@@ -18,19 +18,20 @@
   minecraft.public = true;
   minecraft.private = true;
   minecraft.shire = true;
+  minecraft.hungerGames = true;
   # Bedrock players cannot wake a sleeping server.
-  minecraft.alwaysOn = [ "the-shire" ];
+  minecraft.alwaysOn = [ "the-shire" "hunger-games" ];
   resticBackups.minecraftPath = "/var/lib/minecraft";
 
   networking.hostName = "sparrow";
 
   services.weiss-status.agent = let
     sites = [ "portfolio" "weisssolutions" "lunchninja" "asher" "pmgforrms" "rachelportfolio" "rubrix" "vault" "mikaelmc" "corpus" "orbit" "parlance" "sitecompare" "tally" "webhook" ];
-    servers = [ "the-shire" "rexburg-friends" "skyblock" "minecraft-server" ];
+    servers = [ "the-shire" "hunger-games" "rexburg-friends" "skyblock" "minecraft-server" ];
   in {
     enable = true;
-    units = sites ++ [ "postgresql" "cloudflared-tunnel-a799dbbd-a209-44f5-a997-e4b90226ece9" "aspen-figcraft-kits-server" "aspen-figcraft-relay" "podman-the-shire" "weiss-status-server" "weiss-status-console" ]
-      ++ map (n: "lazymc-${n}") (lib.remove "the-shire" servers);
+    units = sites ++ [ "postgresql" "cloudflared-tunnel-a799dbbd-a209-44f5-a997-e4b90226ece9" "aspen-figcraft-kits-server" "aspen-figcraft-relay" "podman-the-shire" "podman-hunger-games" "weiss-status-server" "weiss-status-console" ]
+      ++ map (n: "lazymc-${n}") (lib.subtractLists config.minecraft.alwaysOn servers);
     logUnits = sites;
     minecraft = map (n: { id = n; container = n; data = "/var/lib/minecraft/${n}/data"; }) servers;
   };

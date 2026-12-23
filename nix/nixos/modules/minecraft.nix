@@ -5,12 +5,13 @@ let
   dataRoot = cfg.dataRoot;
   names = lib.optional cfg.private "minecraft-server"
     ++ lib.optionals cfg.public [ "rexburg-friends" "skyblock" ]
-    ++ lib.optional cfg.shire "the-shire";
+    ++ lib.optional cfg.shire "the-shire"
+    ++ lib.optional cfg.hungerGames "hunger-games";
 
   version = "26.3";
   protocol = 777;
-  publicPort = { minecraft-server = 25568; rexburg-friends = cfg.rexburgPort; skyblock = 25566; the-shire = 25567; };
-  internalPort = { minecraft-server = 35565; rexburg-friends = 35566; skyblock = 35567; the-shire = 35568; };
+  publicPort = { minecraft-server = 25568; rexburg-friends = cfg.rexburgPort; skyblock = 25566; the-shire = 25567; hunger-games = 25569; };
+  internalPort = { minecraft-server = 35565; rexburg-friends = 35566; skyblock = 35567; the-shire = 35568; hunger-games = 35569; };
   uid = 25565;
   lazyNames = lib.subtractLists cfg.alwaysOn names;
   units = map (n: "podman-${n}.service") lazyNames;
@@ -22,7 +23,7 @@ let
 
   # NetherNet signaling runs over TCP on Geyser's port, and STUN advertises
   # that port to players, so Geyser listens on its public port.
-  bedrockPort = { rexburg-friends = 19132; skyblock = 19133; the-shire = 19134; };
+  bedrockPort = { rexburg-friends = 19132; skyblock = 19133; the-shire = 19134; hunger-games = 19135; };
   bedrockPorts = n: let p = toString bedrockPort.${n}; in [ "${p}:${p}/udp" "${p}:${p}/tcp" ];
 
   # Mods rewrite their configs on every start, so the overrides do too.
@@ -35,7 +36,7 @@ let
   setVoiceChat = n: setConfig n "config/voicechat/voicechat-server.properties";
   setGeyserPort = n: file: setConfig n file "s/^  port: 19132$/  port: ${toString bedrockPort.${n}}/";
 
-  # Lists the Shire as a joinable world on a broadcaster Xbox account, so
+  # Lists a server as a joinable world on a broadcaster Xbox account, so
   # console players, who cannot add servers, join it from their Friends tab.
   xboxBroadcast = pkgs.fetchurl {
     url = "https://github.com/MCXboxBroadcast/Broadcaster/releases/download/167/MCXboxBroadcastExtension.jar";
@@ -60,12 +61,80 @@ let
     };
     patches = [ ./geyser-splitscreen.patch ];
   };
+  geyserKey = builtins.substring 0 16
+    (builtins.hashString "sha256" (geyserSource.src.rev + builtins.hashFile "sha256" ./geyser-splitscreen.patch));
+  geyserJar = "/var/lib/geyser-splitscreen/${geyserKey}.jar";
+  geyserPaperJar = "/var/lib/geyser-splitscreen-paper/${geyserKey}.jar";
   # Gradle downloads Minecraft and its build plugins, which the Nix sandbox
   # forbids, so a service builds the jar once per source. The name ignores
   # nixpkgs so a system update does not rebuild it.
-  geyserJar = let
-    key = builtins.hashString "sha256" (geyserSource.src.rev + builtins.hashFile "sha256" ./geyser-splitscreen.patch);
-  in "/var/lib/geyser-splitscreen/${builtins.substring 0 16 key}.jar";
+  buildGeyser = { state, jar, project, output }: {
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    path = with pkgs; [ jdk25_headless bash coreutils findutils gnused gnugrep git ];
+    environment = {
+      HOME = "/tmp";
+      GRADLE_USER_HOME = "/var/lib/${state}/gradle";
+    };
+    script = ''
+      [ -f ${jar} ] && exit 0
+      cp -r ${geyserSource} /tmp/geyser
+      chmod -R u+w /tmp/geyser
+      cd /tmp/geyser
+      # Geyser's build reads its version from git.
+      git init -q -b splitscreen
+      git remote add origin https://github.com/GeyserMC/Geyser
+      git add -A
+      git -c user.name=sparrow -c user.email=sparrow@localhost commit -q -m "${geyserSource.src.rev} with split-screen"
+      # Gradle's downloaded JDKs do not run on NixOS.
+      bash ./gradlew --no-daemon --console=plain :${project}:build -x test \
+        -Porg.gradle.java.installations.auto-download=false \
+        -Porg.gradle.java.installations.paths=${pkgs.jdk21_headless.home},${pkgs.jdk25_headless.home}
+      install -m 0644 ${output} ${jar}.part
+      mv ${jar}.part ${jar}
+      find /var/lib/${state} -maxdepth 1 -name '*.jar' ! -name ${builtins.baseNameOf jar} -delete
+    '';
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      DynamicUser = true;
+      StateDirectory = state;
+      PrivateTmp = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      NoNewPrivileges = true;
+      # Builds beside a running server, so it yields to it.
+      Nice = 19;
+      IOSchedulingClass = "idle";
+      MemoryMax = "5G";
+    };
+  };
+
+  # The latest Floodgate for Paper. Modrinth only has the Fabric one.
+  floodgatePaper = pkgs.fetchurl {
+    url = "https://download.geysermc.org/v2/projects/floodgate/versions/2.2.5/builds/143/downloads/spigot";
+    name = "floodgate-spigot.jar";
+    hash = "sha256-E54s9/vlzFjyUzwfxWA5XL8bfNMEZnxrGVN+FIbGKPE=";
+  };
+
+  # Written before the first start, since each plugin only writes its own defaults after it has bound its port.
+  hungerGamesConfigs = pkgs.linkFarm "hunger-games-configs" {
+    "voicechat/voicechat-server.properties" = pkgs.writeText "voicechat-server.properties" ''
+      port=24457
+      voice_host=
+      enable_groups=false
+    '';
+    "Geyser-Spigot/config.yml" = pkgs.writeText "geyser.yml" ''
+      bedrock:
+        port: ${toString bedrockPort.hunger-games}
+    '';
+    "Geyser-Spigot/extensions/mcxboxbroadcast/config.yml" = pkgs.writeText "broadcast.yml" ''
+      friend-sync:
+        auto-friend: false
+        expiry:
+          enabled: false
+    '';
+  };
 
   # lazymc SIGKILLs this script when the server misses its start or stop
   # timeout, which skips the traps, so a watcher stops the container then.
@@ -112,8 +181,9 @@ in
     private = lib.mkEnableOption "the tailnet-only minecraft-server";
     public = lib.mkEnableOption "the port-forwarded rexburg-friends and skyblock servers";
     shire = lib.mkEnableOption "the port-forwarded the-shire server";
+    hungerGames = lib.mkEnableOption "the port-forwarded hunger-games server, which shares the Shire's whitelist";
     alwaysOn = lib.mkOption {
-      type = lib.types.listOf (lib.types.enum [ "minecraft-server" "rexburg-friends" "skyblock" "the-shire" ]);
+      type = lib.types.listOf (lib.types.enum [ "minecraft-server" "rexburg-friends" "skyblock" "the-shire" "hunger-games" ]);
       default = [ ];
       description = "Servers that run all the time instead of sleeping until a Java player joins.";
     };
@@ -253,6 +323,42 @@ in
       };
     };
     })
+    (lib.mkIf cfg.hungerGames {
+    # Mikael's plugin, ~/code/minecraft/hunger-games. docs/hunger-games
+    hunger-games = {
+      image = "docker.io/itzg/minecraft-server:java25";
+      ports = [ (gamePort "hunger-games") "24457:24457/udp" ] ++ bedrockPorts "hunger-games";
+      volumes = [ "${dataRoot}/hunger-games/data:/data" ];
+      autoStart = lib.elem "hunger-games" cfg.alwaysOn;
+      user = "${toString uid}:${toString uid}";
+      extraOptions = containerOptions;
+      environment = {
+        EULA = "TRUE";
+        TYPE = "PAPER";
+        INIT_MEMORY = "1G";
+        MAX_MEMORY = "3G";
+        VERSION = version;
+        # viaversion lets Java clients newer than `version` join. Pinned to a release, since beta allows its snapshots.
+        MODRINTH_PROJECTS = "simple-voice-chat,viaversion:kKCCUxhD";
+        MODRINTH_ALLOWED_VERSION_TYPE = "beta";
+        ENFORCE_SECURE_PROFILE = "false";
+        PAUSE_WHEN_EMPTY_SECONDS = "0";
+        MOTD = "The Hunger Games";
+        MAX_PLAYERS = "60";
+        DIFFICULTY = "normal";
+        SPAWN_PROTECTION = "0";
+        # Tributes rise out of the ground by levitating.
+        ALLOW_FLIGHT = "TRUE";
+        # The plugin makes its own worlds, so the main one stays empty.
+        LEVEL_TYPE = "flat";
+        GENERATOR_SETTINGS = builtins.toJSON { layers = [ ]; biome = "minecraft:the_void"; };
+        GENERATE_STRUCTURES = "false";
+        SIMULATION_DISTANCE = "8";
+        ENABLE_WHITELIST = "TRUE";
+        OPS = "Moroni56";
+      };
+    };
+    })
     ];
   };
 
@@ -315,46 +421,11 @@ in
     '' + setGeyserPort "skyblock" "plugins/Geyser-Spigot/config.yml";
   })
   (lib.mkIf cfg.shire {
-    geyser-splitscreen = {
-      after = [ "network-online.target" ];
-      wants = [ "network-online.target" ];
-      path = with pkgs; [ jdk25_headless bash coreutils findutils gnused gnugrep git ];
-      environment = {
-        HOME = "/tmp";
-        GRADLE_USER_HOME = "/var/lib/geyser-splitscreen/gradle";
-      };
-      script = ''
-        [ -f ${geyserJar} ] && exit 0
-        cp -r ${geyserSource} /tmp/geyser
-        chmod -R u+w /tmp/geyser
-        cd /tmp/geyser
-        # Geyser's build reads its version from git.
-        git init -q -b splitscreen
-        git remote add origin https://github.com/GeyserMC/Geyser
-        git add -A
-        git -c user.name=sparrow -c user.email=sparrow@localhost commit -q -m "${geyserSource.src.rev} with split-screen"
-        # Gradle's downloaded JDKs do not run on NixOS.
-        bash ./gradlew --no-daemon --console=plain :fabric:build -x test \
-          -Porg.gradle.java.installations.auto-download=false \
-          -Porg.gradle.java.installations.paths=${pkgs.jdk21_headless.home},${pkgs.jdk25_headless.home}
-        install -m 0644 bootstrap/mod/fabric/build/libs/Geyser-Fabric.jar ${geyserJar}.part
-        mv ${geyserJar}.part ${geyserJar}
-        find /var/lib/geyser-splitscreen -maxdepth 1 -name '*.jar' ! -name ${builtins.baseNameOf geyserJar} -delete
-      '';
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        DynamicUser = true;
-        StateDirectory = "geyser-splitscreen";
-        PrivateTmp = true;
-        ProtectSystem = "strict";
-        ProtectHome = true;
-        NoNewPrivileges = true;
-        # Builds beside a running server, so it yields to it.
-        Nice = 19;
-        IOSchedulingClass = "idle";
-        MemoryMax = "5G";
-      };
+    geyser-splitscreen = buildGeyser {
+      state = "geyser-splitscreen";
+      jar = geyserJar;
+      project = "fabric";
+      output = "bootstrap/mod/fabric/build/libs/Geyser-Fabric.jar";
     };
     # Requires would restart the server whenever the build restarts. Without
     # the jar, the install in preStart fails and the server stays down.
@@ -375,13 +446,37 @@ in
           ${dataRoot}/the-shire/data/mods/Geyser-Fabric-splitscreen.jar
       '';
   })
+  (lib.mkIf cfg.hungerGames {
+    geyser-splitscreen-paper = buildGeyser {
+      state = "geyser-splitscreen-paper";
+      jar = geyserPaperJar;
+      project = "spigot";
+      output = "bootstrap/spigot/build/libs/Geyser-Spigot.jar";
+    };
+    podman-hunger-games.wants = [ "geyser-splitscreen-paper.service" ];
+    podman-hunger-games.after = [ "geyser-splitscreen-paper.service" ];
+    podman-hunger-games.preStart = ''
+      data=${dataRoot}/hunger-games/data
+      for file in $(cd ${hungerGamesConfigs} && find -L . -type f); do
+        [ -f "$data/plugins/$file" ] || install -D -m 0644 -o minecraft -g minecraft "${hungerGamesConfigs}/$file" "$data/plugins/$file"
+      done
+      chown -R minecraft:minecraft "$data/plugins"
+      install -m 0644 -o minecraft -g minecraft ${geyserPaperJar} "$data/plugins/Geyser-Spigot.jar"
+      install -m 0644 -o minecraft -g minecraft ${floodgatePaper} "$data/plugins/floodgate-spigot.jar"
+      install -m 0644 -o minecraft -g minecraft ${xboxBroadcast} "$data/plugins/Geyser-Spigot/extensions/MCXboxBroadcastExtension.jar"
+      # Whoever may join the Shire may join the Games.
+      install -m 0644 -o minecraft -g minecraft ${dataRoot}/the-shire/data/whitelist.json "$data/whitelist.json"
+    '';
+  })
   ];
 
   systemd.tmpfiles.rules = map (n: "d ${dataRoot}/${n}/data 0770 minecraft minecraft -") names;
 
   networking.firewall.allowedTCPPorts = lib.optionals cfg.public [ cfg.rexburgPort 25566 19132 19133 ]
-    ++ lib.optionals cfg.shire [ 25567 19134 ];
+    ++ lib.optionals cfg.shire [ 25567 19134 ]
+    ++ lib.optionals cfg.hungerGames [ 25569 19135 ];
   networking.firewall.allowedUDPPorts = lib.optionals cfg.public [ 19132 19133 24454 ]
-    ++ lib.optionals cfg.shire [ 19134 24455 ];
+    ++ lib.optionals cfg.shire [ 19134 24455 ]
+    ++ lib.optionals cfg.hungerGames [ 19135 24457 ];
   };
 }
