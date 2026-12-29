@@ -26,7 +26,7 @@
   networking.hostName = "sparrow";
 
   services.weiss-status.agent = let
-    sites = [ "portfolio" "weisssolutions" "lunchninja" "asher" "pmgforrms" "rachelportfolio" "rubrix" "vault" "mikaelmc" "corpus" "orbit" "parlance" "sitecompare" "tally" "bcresources" "askpip" "webhook" ];
+    sites = [ "portfolio" "weisssolutions" "lunchninja" "asher" "pmgforrms" "rachelportfolio" "rubrix" "vault" "mikaelmc" "corpus" "orbit" "parlance" "sitecompare" "tally" "bcresources" "askpip" "chronk" "webhook" ];
     servers = [ "the-shire" "hunger-games" "rexburg-friends" "skyblock" "minecraft-server" ];
   in {
     enable = true;

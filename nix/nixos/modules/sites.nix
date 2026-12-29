@@ -2,7 +2,7 @@
 
 let
   nodejs = pkgs.nodejs_22;
-  siteUsers = [ "portfolio" "weisssolutions" "pmgforrms" "rachelportfolio" "lunchninja" "vault" "rubrix" "mikaelmc" "asher" "parlance" "orbit" "corpus" "sitecompare" "tally" "bcresources" "askpip" ];
+  siteUsers = [ "portfolio" "weisssolutions" "pmgforrms" "rachelportfolio" "lunchninja" "vault" "rubrix" "mikaelmc" "asher" "parlance" "orbit" "corpus" "sitecompare" "tally" "bcresources" "askpip" "chronk" ];
 
   buildTools = with pkgs; [ git openssh elixir_1_19 nodejs pnpm coreutils bash gnused gawk gnutar gzip curl gnumake gcc ];
   # The nix-store sudo is not setuid; only the wrapper works.
@@ -291,6 +291,7 @@ let
     (nodeHookIn "askpip" "/opt/askpip/marketing")
     (staticHook "mikaelmc")
     (staticHook "orbit")
+    (staticHook "chronk")
     (bunHook "parlance")
     (hook "tally" "${deployTally}/bin/deploy-tally" [])
     corpusHook
@@ -409,6 +410,10 @@ in
 
     orbit = mkService "orbit" {
       serviceConfig.ExecStart = "${pkgs.static-web-server}/bin/static-web-server --port 4011 --root /opt/orbit/site/public";
+    };
+
+    chronk = mkService "chronk" {
+      serviceConfig.ExecStart = "${pkgs.static-web-server}/bin/static-web-server --port 4020 --root /opt/chronk/site";
     };
 
     parlance = mkService "parlance" {

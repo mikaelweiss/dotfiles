@@ -30,6 +30,7 @@ in
         "tally.weisssolutions.org" = "http://localhost:4017";
         "bcresources.weisssolutions.org" = "http://localhost:4018";
         "askpip.ai" = "http://localhost:4019";
+        "chronk.app" = "http://localhost:4020";
         "standardworkscorpus.org" = "http://localhost:4012";
         "api.standardworkscorpus.org" = "http://localhost:4012";
         "figcraft-relay.aspengrove.app" = "http://localhost:4014";
