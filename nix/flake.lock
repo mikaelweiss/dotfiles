@@ -219,11 +219,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798565713,
-        "narHash": "sha256-Rgh2pxL0wGqrcHc3/buJeo5Ao6+7n4LJ2gEGy47+pfY=",
+        "lastModified": 1798570342,
+        "narHash": "sha256-RKifFHUzz7oThaodIq/qyRofmU0bDSX97XvcwtymK4o=",
         "ref": "refs/heads/main",
-        "rev": "9e4668f423ef3c7a4c3215225fe01c445f8fb9ce",
-        "revCount": 26,
+        "rev": "b79309608561d9e1f15816a39390cade6f521159",
+        "revCount": 27,
         "type": "git",
         "url": "ssh://git@github.com/mikaelweiss/status"
       },
