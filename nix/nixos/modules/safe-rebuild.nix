@@ -7,7 +7,8 @@
 let
   safeRebuild = pkgs.writeShellApplication {
     name = "safe-rebuild";
-    runtimeInputs = [ config.nix.package config.services.tailscale.package pkgs.systemd pkgs.coreutils ];
+    # Nix fetches the private status repo with git over ssh.
+    runtimeInputs = [ config.nix.package config.services.tailscale.package config.programs.ssh.package pkgs.gitMinimal pkgs.systemd pkgs.coreutils ];
     text = ''
       revert=nix-rebuild-revert
       profile=/nix/var/nix/profiles/system
