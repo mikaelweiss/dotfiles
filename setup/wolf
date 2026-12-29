@@ -22,6 +22,8 @@ runner_specs=(
   mikaelweiss/aspen-grove:wolf-2
   mikaelweiss/aspen-grove:wolf-3
   mikaelweiss/timbre:wolf-timbre
+  mikaelweiss/river-finance:wolf-river
+  mikaelweiss/river-finance:wolf-river-2
 )
 
 step() { print -P "\n%F{blue}==>%f %B$1%b" }
