@@ -2,7 +2,7 @@
 
 let
   nodejs = pkgs.nodejs_22;
-  siteUsers = [ "portfolio" "weisssolutions" "pmgforrms" "rachelportfolio" "lunchninja" "vault" "rubrix" "mikaelmc" "asher" "parlance" "orbit" "corpus" "sitecompare" "tally" ];
+  siteUsers = [ "portfolio" "weisssolutions" "pmgforrms" "rachelportfolio" "lunchninja" "vault" "rubrix" "mikaelmc" "asher" "parlance" "orbit" "corpus" "sitecompare" "tally" "bcresources" "askpip" ];
 
   buildTools = with pkgs; [ git openssh elixir_1_19 nodejs pnpm coreutils bash gnused gawk gnutar gzip curl gnumake gcc ];
   # The nix-store sudo is not setuid; only the wrapper works.
@@ -254,8 +254,9 @@ let
   };
   phoenixHook = name: migrate:
     hook name "${deployPhoenix}/bin/deploy-phoenix" [ name "/opt/${name}" name "/etc/${name}/env" migrate ];
-  nodeHook = name:
-    hook name "${deployNode}/bin/deploy-node" [ name "/opt/${name}" name ];
+  nodeHook = name: nodeHookIn name "/opt/${name}";
+  nodeHookIn = name: dir:
+    hook name "${deployNode}/bin/deploy-node" [ name dir name ];
   bunHook = name:
     hook name "${deployBun}/bin/deploy-bun" [ name "/opt/${name}" name ];
   staticHook = name:
@@ -282,10 +283,12 @@ let
     (phoenixHook "lunchninja" "false")
     (phoenixHook "asher" "true")
     (phoenixHook "sitecompare" "true")
+    (phoenixHook "bcresources" "false")
     (nodeHook "pmgforrms")
     (nodeHook "rachelportfolio")
     (nodeHook "vault")
     (nodeHook "rubrix")
+    (nodeHookIn "askpip" "/opt/askpip/marketing")
     (staticHook "mikaelmc")
     (staticHook "orbit")
     (bunHook "parlance")
@@ -353,6 +356,7 @@ in
     };
     weisssolutions = phoenix "weisssolutions" "weisssolutions";
     lunchninja = phoenix "lunchninja" "lunch_ninja";
+    bcresources = phoenix "bcresources" "bc_resources";
     asher = lib.recursiveUpdate (phoenix "asher" "asher") {
       after = [ "network.target" "postgresql.service" ];
       requires = [ "postgresql.service" ];
@@ -381,6 +385,10 @@ in
 
     rachelportfolio = static "rachelportfolio" 4004;
     rubrix = static "rubrix" 4007;
+    # The marketing site lives inside the extension's repo.
+    askpip = lib.recursiveUpdate (static "askpip" 4019) {
+      serviceConfig.WorkingDirectory = "/opt/askpip/marketing";
+    };
 
     vault = mkService "vault" {
       serviceConfig.ExecStart = "${pkgs.static-web-server}/bin/static-web-server --port 4006 --root /opt/vault/dist --page404 /opt/vault/dist/404/index.html --ignore-hidden-files=true";
