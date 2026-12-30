@@ -53,7 +53,7 @@
         "192.168.0.16 epson-printer"
         "192.168.0.23 roku"
       ]
-      ++ lib.concatMap (domain: map (name: "192.168.0.11 ${name}.${domain}") [ "play" "skyblock" "shire" ])
+      ++ lib.concatMap (domain: map (name: "192.168.0.11 ${name}.${domain}") [ "play" "skyblock" "shire" "games" ])
         [ "mikaelmc.com" "mikaelmc.net" ];
     };
   };
