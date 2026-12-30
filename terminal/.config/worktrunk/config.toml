@@ -357,8 +357,8 @@ else
 fi || { printf '%s\n' "$out" >&2; exit 1; }
 '''
 
-# Once a worktree is gone (wt remove, or wt merge with removal), close its
-# herdr tab or Herdr app tab. The script no-ops while the worktree still
+# Once a worktree is gone, remove its external Xcode build data and close
+# its Herdr tab. The script no-ops while the worktree still
 # exists locally, so merges with --no-remove leave everything open.
 [post-remove]
 cleanup = '''
