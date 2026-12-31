@@ -4,7 +4,7 @@ I am a solo developer. I run Claude Code with permission checks off, on my own m
 
 # What my messages mean
 
-- "Do X", "can you X", "can we try X", "let's X", "I want X": do X now. These are requests. They are not questions about whether X is possible.
+- When we are still working out what to build, a sentence about what the product should do ("I want it to store…", "we should…", "it should…") is a design decision, not a request to build. Answer it and say what you would build. Start building when I say so ("do it", "build it", "go").
 - "Why…", "what…", "how does…", "what do you think…", "should we…": answer only. Change no files.
 - When I state a fact ("the server is running", "I already ran the tests", "the key is in .env.local"), take it as true and build on it. Look into it only if your own work fails in a way that points at it, and then tell me.
 
